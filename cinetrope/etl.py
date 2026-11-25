@@ -338,11 +338,11 @@ def dataset_stats(dataset: Dataset) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Ontologia ristretta (top-100 film, costruita dal notebook build_ontology.ipynb)
+# Ontologia OWL 2 DL (top-100 film, modellata ed esportata da Protégé)
 # ---------------------------------------------------------------------------
 
 def build_from_core(write: bool = False) -> Dataset:
-    """Carica l'ontologia ristretta core.ttl + inferenze HermiT da inferred.ttl.
+    """Carica l'ontologia core.ttl (esportata da Protégé) + inferenze da inferred.ttl.
 
     Legge core.ttl come unica sorgente di verità e distribuisce le triple nei
     named graph di provenienza (:Ontology, :TMDB, :Wikidata, :DBpedia, :Inferred)
@@ -356,7 +356,7 @@ def build_from_core(write: bool = False) -> Dataset:
     if not CORE_TTL.exists():
         raise FileNotFoundError(
             f"core.ttl non trovato: {CORE_TTL}. "
-            "Esegui il notebook notebooks/build_ontology.ipynb prima di avviare il backend."
+            "Esporta l'ontologia da Protégé in Turtle Syntax su data/ontology/core.ttl."
         )
 
     log.info("etl: carico ontologia ristretta da %s", CORE_TTL)

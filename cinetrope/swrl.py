@@ -2,17 +2,15 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-from rdflib import RDF, Graph, URIRef, Variable
+from rdflib import RDF, RDFS, Graph, URIRef, Variable
 from rdflib.collection import Collection
 
-from .config import CORE_SWRL_N3, CORE_TTL, SWRL
+from .config import CORE_TTL, SWRL
 
 
 def load_rule_graph() -> Graph:
     graph = Graph()
-    if CORE_SWRL_N3.exists():
-        graph.parse(CORE_SWRL_N3, format="n3")
-    elif CORE_TTL.exists():
+    if CORE_TTL.exists():
         graph.parse(CORE_TTL, format="turtle")
     return graph
 
@@ -144,6 +142,8 @@ def apply_swrl(graph: Graph, rules: Graph, max_iterations: int = 20) -> dict[str
     for iteration in range(max_iterations):
         added_in_round = 0
         for rule in rules_list:
+            rule_label = rules.value(rule, RDFS.label)
+            rule_name = str(rule_label) if rule_label is not None else str(rule).split("#")[-1]
             body_node = rules.value(rule, SWRL.body)
             head_node = rules.value(rule, SWRL.head)
             if body_node is None or head_node is None:
@@ -180,7 +180,7 @@ def apply_swrl(graph: Graph, rules: Graph, max_iterations: int = 20) -> dict[str
                     triple = (subject, predicate, obj)
                     if triple not in graph:
                         graph.add(triple)
-                        stats[str(rule).split("#")[-1]] += 1
+                        stats[rule_name] += 1
                         added_in_round += 1
         if added_in_round == 0:
             break

@@ -48,7 +48,6 @@ from cinetrope.config import (  # noqa: E402
 
 log = logging.getLogger("pipeline")
 BIRTHDATES_PATH = RAW_DIR / "dbpedia_birthdates.json"
-NOTEBOOK_PATH = ROOT / "notebooks" / "build_ontology.ipynb"
 
 
 # ======================================================================
@@ -367,75 +366,13 @@ def cmd_birthdates(args: argparse.Namespace) -> bool:
 
 
 # ======================================================================
-# Costruzione ontologia ristretta dal notebook (core.ttl + inferred.ttl)
-# ======================================================================
-def cmd_core(args: argparse.Namespace) -> bool:
-    import subprocess
-    import tempfile
-
-    if not NOTEBOOK_PATH.exists():
-        log.error("core: notebook non trovato: %s", NOTEBOOK_PATH)
-        return False
-
-    if (
-        CORE_TTL.exists()
-        and INFERRED_TTL.exists()
-        and not args.force
-        and CORE_TTL.stat().st_mtime >= NOTEBOOK_PATH.stat().st_mtime
-    ):
-        log.info(
-            "core: salto, %s e %s sono già aggiornati. Usa --force per rieseguire il notebook.",
-            CORE_TTL.name,
-            INFERRED_TTL.name,
-        )
-        return True
-
-    log.info("core: eseguo %s (nbconvert --to script + exec)", NOTEBOOK_PATH)
-    started = time.time()
-    with tempfile.TemporaryDirectory() as tmpdir:
-        script_stem = Path(tmpdir) / "build_ontology"
-        convert = subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "jupyter",
-                "nbconvert",
-                "--to",
-                "script",
-                str(NOTEBOOK_PATH),
-                "--output",
-                str(script_stem),
-            ],
-            cwd=str(ROOT),
-            capture_output=True,
-            text=True,
-        )
-        if convert.returncode != 0:
-            log.error("core: nbconvert fallito:\n%s", convert.stderr)
-            return False
-
-        script_path = script_stem.with_suffix(".py")
-        run = subprocess.run(
-            [sys.executable, str(script_path)],
-            cwd=str(ROOT),
-            capture_output=False,
-        )
-        if run.returncode != 0:
-            log.error("core: esecuzione script fallita (exit %d)", run.returncode)
-            return False
-
-    log.info("core: completato in %.0fs", time.time() - started)
-    return CORE_TTL.exists()
-
-
-# ======================================================================
 # Validazione statica della TBox (core.ttl)
 # ======================================================================
 def load_tbox() -> Graph:
     graph = Graph()
     if not CORE_TTL.exists():
         raise FileNotFoundError(
-            f"Ontologia non trovata: {CORE_TTL}. Esegui prima `pipeline.py core`."
+            f"Ontologia non trovata: {CORE_TTL}. Esportala da Protégé in Turtle Syntax."
         )
     graph.parse(str(CORE_TTL), format="turtle")
     return graph
@@ -540,7 +477,6 @@ def _inputs_mtime() -> float:
     paths = [
         CORE_TTL,
         INFERRED_TTL,
-        NOTEBOOK_PATH,
         *QUERY_DIR.rglob("*"),
         *(ROOT / "cinetrope").glob("*.py"),
     ]
@@ -594,7 +530,7 @@ def cmd_fetch(args: argparse.Namespace) -> bool:
 
 def cmd_all(args: argparse.Namespace) -> bool:
     ok = True
-    for step in (cmd_core, cmd_validate, cmd_store):
+    for step in (cmd_validate, cmd_store):
         ok &= step(args)
     return ok
 
@@ -689,16 +625,10 @@ def build_parser() -> argparse.ArgumentParser:
             [common, tmdb, images, birth],
             "tmdb + images + birthdates",
         ),
-        (
-            "core",
-            cmd_core,
-            [common],
-            "Esegue notebooks/build_ontology.ipynb: core.ttl + inferred.ttl (HermiT)",
-        ),
         ("validate", cmd_validate, [common], "Controlli statici sulla TBox (core.ttl)"),
         ("dataset", cmd_dataset, [common], "Carica core.ttl + inferred.ttl in store.trig"),
         ("store", cmd_store, [common], "Ricostruisce store.trig e build_report.json da core.ttl"),
-        ("all", cmd_all, [common, tmdb, images, birth], "core + validate + store"),
+        ("all", cmd_all, [common, tmdb, images, birth], "validate + store"),
     ]
     for name, func, parents, help_text in steps:
         sub.add_parser(

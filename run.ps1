@@ -29,9 +29,7 @@ if ($LASTEXITCODE -ne 0) {
 
 $core = Join-Path $PSScriptRoot "data\ontology\core.ttl"
 if (-not (Test-Path $core)) {
-    Write-Host "Costruisco ontologia core.ttl + inferenze HermiT dal notebook..." -ForegroundColor Yellow
-    & $python scripts/pipeline.py core --force
-    if ($LASTEXITCODE -ne 0) { throw "Build di core.ttl fallito." }
+    throw "Ontologia core.ttl non trovata in data\ontology\core.ttl. Esportala da Protégé in Turtle Syntax."
 }
 
 $store = Join-Path $PSScriptRoot "data\generated\store.trig"

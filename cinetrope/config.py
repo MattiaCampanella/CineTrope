@@ -20,10 +20,9 @@ STORE_PATH = GENERATED_DIR / "store.trig"
 CATALOG_PATH = GENERATED_DIR / "catalog.trig"
 REPORT_PATH = GENERATED_DIR / "build_report.json"
 
-# Nuova ontologia ristretta (top-100 film, costruita dal notebook)
+# Ontologia OWL 2 DL (top-100 film, modellata ed esportata da Protégé)
 CORE_TTL = ONTOLOGY_DIR / "core.ttl"
 CORE_OWL = ONTOLOGY_DIR / "core.owl"
-CORE_SWRL_N3 = ONTOLOGY_DIR / "core.swrl.n3"
 INFERRED_TTL = GENERATED_DIR / "inferred.ttl"
 
 CT = Namespace("http://example.org/cinetrope#")
