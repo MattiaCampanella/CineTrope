@@ -1,1334 +1,483 @@
 % ============================================================
 %  CineTrope - Relazione di progetto per il corso di Semantic Web
-%  A.A. 2025/26 - Corso di Laurea Magistrale in Informatica
+%  Corso di Laurea Magistrale in Informatica - A.A. 2025/26
 % ============================================================
-\documentclass[a4paper,11pt]{article}
+\documentclass[a4paper,10pt]{article}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[italian]{babel}
 \usepackage{lmodern}
-\usepackage[a4paper,top=2.4cm,bottom=2.6cm,left=2.6cm,right=2.6cm]{geometry}
+\usepackage[a4paper,top=1.8cm,bottom=1.9cm,left=2.0cm,right=2.0cm]{geometry}
 \usepackage{microtype}
-\usepackage{amsmath}
-\usepackage{graphicx}
 \usepackage{booktabs}
-\usepackage{longtable}
 \usepackage{array}
+\usepackage{tabularx}
 \usepackage{xcolor}
 \usepackage{listings}
 \usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta}
-\usepackage{caption}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
 \usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{placeins}
 \usepackage[hidelinks]{hyperref}
 
+\titlespacing*{\section}{0pt}{1.6ex plus 0.4ex minus 0.2ex}{0.7ex plus 0.2ex}
+\titlespacing*{\subsection}{0pt}{1.2ex plus 0.3ex minus 0.2ex}{0.5ex plus 0.1ex}
+\setlist[itemize]{topsep=2pt,itemsep=1.5pt,parsep=0pt,leftmargin=1.4em}
+\setlist[enumerate]{topsep=2pt,itemsep=1.5pt,parsep=0pt,leftmargin=1.6em}
+\setlength{\parskip}{2pt}
+\renewcommand{\lstlistingname}{Snippet}
+
+\definecolor{ctblue}{RGB}{24,90,168}
+\definecolor{ctlightblue}{RGB}{234,243,254}
+\definecolor{ctamber}{RGB}{180,95,15}
+\definecolor{ctlightamber}{RGB}{254,244,228}
+\definecolor{ctpurple}{RGB}{118,52,156}
+\definecolor{ctlightpurple}{RGB}{245,236,251}
+\definecolor{ctgreen}{RGB}{24,128,76}
+\definecolor{ctlightgreen}{RGB}{232,247,239}
+\definecolor{ctred}{RGB}{180,38,42}
+\definecolor{ctslate}{RGB}{70,82,96}
+\definecolor{ctlightslate}{RGB}{243,245,248}
+
 \hypersetup{
-  pdftitle={CineTrope: un recommender semantico spiegabile},
-  pdfauthor={Relazione di progetto Semantic Web},
+  pdftitle={CineTrope: ontologia OWL e regole SWRL per la raccomandazione di film},
+  pdfauthor={Mattia Campanella},
   colorlinks=true,
-  linkcolor=blue!50!black,
-  urlcolor=blue!50!black,
-  citecolor=blue!50!black
+  linkcolor=ctblue,
+  urlcolor=ctblue
 }
 
-% ------------------------------------------------------------ 
-% Stili per i listati
-% ------------------------------------------------------------
-\definecolor{ctkw}{RGB}{0,90,160}
-\definecolor{ctcmt}{RGB}{0,120,60}
-\definecolor{ctstr}{RGB}{150,60,20}
+\lstset{
+  literate=
+    {à}{{\`a}}1 {è}{{\`e}}1 {é}{{\'e}}1 {ì}{{\`i}}1 {ò}{{\`o}}1 {ù}{{\`u}}1
+}
 
-\lstdefinestyle{ttl}{
-  basicstyle=\ttfamily\footnotesize,
-  keywordstyle=\color{ctkw}\bfseries,
-  commentstyle=\color{ctcmt}\itshape,
-  stringstyle=\color{ctstr},
+\lstdefinestyle{swrl}{
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{ctblue},
+  commentstyle=\color{ctgreen}\itshape,
   showstringspaces=false,
   breaklines=true,
-  breakatwhitespace=true,
   columns=fullflexible,
   keepspaces=true,
   frame=single,
-  framesep=4pt,
-  rulecolor=\color{black!25},
-  morekeywords={@prefix,a,rdf:type,rdfs:Class,rdfs:subClassOf,rdfs:subPropertyOf,
-    rdfs:domain,rdfs:range,rdfs:label,rdfs:comment,
-    owl:Class,owl:Ontology,owl:ObjectProperty,owl:DatatypeProperty,
-    owl:SymmetricProperty,owl:TransitiveProperty,owl:inverseOf,
-    owl:equivalentClass,owl:equivalentProperty,owl:disjointWith,
-    owl:Restriction,owl:onProperty,owl:minCardinality,owl:maxCardinality,
-    owl:versionInfo,xsd:gYear,xsd:date,xsd:nonNegativeInteger,
-    swrl:Imp,swrl:body,swrl:head,swrl:ClassAtom,swrl:IndividualPropertyAtom,
-    swrl:classPredicate,swrl:propertyPredicate,swrl:argument1,swrl:argument2},
-  alsoletter={:@},
-  morecomment=[l]{\#},
-}
-
-\lstdefinestyle{sparql}{
-  basicstyle=\ttfamily\footnotesize,
-  keywordstyle=\color{ctkw}\bfseries,
-  commentstyle=\color{ctcmt}\itshape,
-  stringstyle=\color{ctstr},
-  showstringspaces=false,
-  breaklines=true,
-  breakatwhitespace=true,
-  columns=fullflexible,
-  keepspaces=true,
-  frame=single,
-  framesep=4pt,
-  rulecolor=\color{black!25},
-  morekeywords={SELECT,CONSTRUCT,ASK,DESCRIBE,WHERE,PREFIX,FILTER,GROUP,BY,
-    ORDER,HAVING,COUNT,DISTINCT,OPTIONAL,UNION,LIMIT,GRAPH,SERVICE,BIND,
-    COALESCE,AS,DESC,ASC,STR,IN,NOT,EXISTS,MIN,MAX},
-  alsoletter={:?},
-  morecomment=[l]{\#},
-  sensitive=false,
-}
-
-\lstdefinestyle{py}{
-  language=Python,
-  basicstyle=\ttfamily\footnotesize,
-  keywordstyle=\color{ctkw}\bfseries,
-  commentstyle=\color{ctcmt}\itshape,
-  stringstyle=\color{ctstr},
-  showstringspaces=false,
-  breaklines=true,
-  frame=single,
-  framesep=4pt,
-  rulecolor=\color{black!25},
-  numbers=left,
-  numberstyle=\tiny\color{black!40},
-}
-
-\lstdefinestyle{txt}{
-  basicstyle=\ttfamily\footnotesize,
-  commentstyle=\color{ctcmt}\itshape,
-  breaklines=true,
-  frame=single,
-  framesep=4pt,
-  rulecolor=\color{black!25},
-  morecomment=[l]{\#},
+  framesep=3.5pt,
+  aboveskip=4pt,
+  belowskip=4pt,
+  rulecolor=\color{black!20},
+  backgroundcolor=\color{ctlightslate!60},
+  morecomment=[l]{\#}
 }
 
 \newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\prefix}[1]{\texttt{#1}}
-
-\title{\textbf{CineTrope}\\[4pt]
-\Large Un recommender semantico spiegabile per film,\\
-basato su ontologie RDFS/OWL, named graph e ragionamento automatico\\[10pt]
-\normalsize Relazione di progetto per il corso di \emph{Semantic Web}\\
-Corso di Laurea Magistrale in Informatica --- A.A.\ 2025/26}
-\author{}
-\date{}
 
 \begin{document}
 
-\maketitle
-\thispagestyle{empty}
-\vspace{1.2cm}
+% ============================================================
+%  INTESTAZIONE
+% ============================================================
 \begin{center}
-\begin{minipage}{0.86\textwidth}
-\small
-\textbf{Sommario.} 
-CineTrope \`e un sistema di raccomandazione semantico per contenuti audiovisivi:
-dato un film, propone cinque titoli simili e \emph{spiega} ogni suggerimento
-mostrando il percorso di conoscenza che lo motiva: i tropi narrativi condivisi,
-il regista, gli attori, i generi e le fonti da cui ogni informazione proviene.
-Il progetto applica in modo concreto la teoria del corso di Semantic Web:
-il modello RDF e le sue serializzazioni, RDF Schema per la tassonomia del
-dominio, OWL 2 per disgiunzioni, propriet\`a inverse e simmetriche, equivalenze
-e restrizioni, il profilo OWL RL con il reasoner \code{owlrl}, regole SWRL
-eseguite da un motore forward chaining dedicato, e SPARQL per le competency
-questions, per il grafo di spiegazione (\code{CONSTRUCT}) e per
-l'arricchimento federato (\code{SERVICE}). La provenienza di ogni asserzione
-\`e tracciata tramite named graph. La relazione approfondisce le scelte di
-modellazione ontologica e illustra come ogni costrutto teorico si traduce in
-una funzionalit\`a osservabile nell'applicazione.
-\end{minipage}
+  {\scshape\footnotesize Universit\`a degli Studi di Catania, Corso di Laurea Magistrale in Informatica, A.A.\ 2025/26}\\[3pt]
+  {\Large\bfseries CineTrope: ontologia OWL 2 e regole SWRL\\per la raccomandazione spiegabile di film}\\[4pt]
+  {\small Relazione di progetto per il corso di \emph{Semantic Web}, Mattia Campanella}
 \end{center}
 
-\vfill
-\begin{center}
-\rule{0.5\textwidth}{0.4pt}
-\end{center}
-\newpage
-
-\tableofcontents
-\newpage
+\vspace{1pt}
+\noindent\colorbox{ctlightslate}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \footnotesize\emph{Sommario.} CineTrope \`e un sistema di raccomandazione per il cinema basato su un'ontologia OWL 2 DL realizzata in Prot\'eg\'e e verificata con il reasoner HermiT e con SWRLTab. A partire da un catalogo di 100 film estratto da TMDB e arricchito con dati da DBpedia e Wikidata, l'ontologia usa classi primitive, 16 classi definite, propriet\`a inverse, transitive e catene di propriet\`a, oltre a 6 regole SWRL. Un'applicazione web in Python e Next.js interroga poi il grafo in SPARQL per consigliare film simili e mostrare visivamente il motivo di ogni suggerimento.%
+  }%
+}
 
 % ============================================================
-\section{Introduzione}
+%  1. INTRODUZIONE E MODELLAZIONE IN PROTEGE
 % ============================================================
+\section{Introduzione e costruzione dell'ontologia}
 
-I sistemi di raccomandazione moderni sono spesso delle \emph{black-box}: un
-modello, tipicamente appreso dai dati, produce un punteggio di preferenza che
-l'utente pu\`o solo accettare o ignorare, senza alcuna indicazione sul
-\emph{perch\'e} di un suggerimento. La visione del Semantic Web descritta a
-lezione~\cite{allemang2020,antoniou2012} suggerisce un'alternativa:
-rappresentare la conoscenza con un modello dichiarativo --- triple RDF
-organizzate in un'ontologia --- e usare l'inferenza automatica per derivare i
-risultati, in modo che ogni conclusione possa essere ricondotta ai fatti e
-alle regole che l'hanno prodotta.
+L'idea di CineTrope \`e consigliare cinque film simili a un titolo scelto dall'utente spiegando chiaramente il perch\'e della scelta, ad esempio mostrando quali tropi narrativi, attori, generi o registi hanno in comune i due film e da quale fonte proviene ogni informazione. Usare un'ontologia invece di un normale database relazionale permette di integrare fonti diverse tramite URI condivisi, gestire dati incompleti secondo la \emph{Open World Assumption} (OWA) e lasciare a un reasoner automatico il compito di dedurre nuove classificazioni e relazioni non scritte a mano nei dati.
 
-CineTrope nasce da questa idea. Il sistema, dato un film, propone cinque
-raccomandazioni accompagnate da una \emph{spiegazione strutturata}: i tropi
-narrativi condivisi (per esempio \emph{twist ending}, \emph{unreliable
-narrator}, \emph{dreams}), il regista e gli attori in comune, i generi
-sovrapposti e, per ogni informazione, la fonte da cui \`e stata estratta
-(TMDB, DBpedia, Wikidata, dati derivati o inferenze). La spiegazione non \`e
-un testo generato \emph{a posteriori}: \`e essa stessa un grafo RDF,
-prodotto da una query SPARQL \code{CONSTRUCT} e visualizzato in modo
-navigabile nella interfaccia web.
+L'ontologia (namespace \code{ct:} = \code{http://example.org/cinetrope\#}) \`e stata modellata con Prot\'eg\'e 5.6+. All'interno di Prot\'eg\'e \`e stato usato il reasoner HermiT per controllare la consistenza logica dell'ontologia (ottenendo zero classi o individui inconsistenti) e il tab SWRLTab per scrivere e testare le regole inferenziali. Una volta verificata, l'ontologia \`e stata esportata in \code{data/ontology/core.owl} (sintassi RDF/XML) e in \code{data/ontology/core.ttl} (sintassi Turtle, circa 14\,900 triple), che viene letto direttamente dal backend Python.
 
-\subsection{Obiettivi del progetto}
-
-Gli obiettivi, fissati in fase di progettazione a partire dal testo di
-specificazione del progetto, sono i seguenti:
-
-\begin{itemize}[nosep]
-  \item costruire una \textbf{ontologia RDFS/OWL} per il dominio audiovisivo
-        (opere, persone, generi, tropi, fonti), con gerarchie di classi,
-        propriet\`a inverse e simmetriche, equivalenze e restrizioni;
-  \item costruire un \textbf{knowledge graph} materializzato localmente a
-        partire da dati pubblici (TMDB come fonte canonica, arricchimento
-        biografico da DBpedia tramite query federata), separando le fonti in
-        \textbf{named graph} per tracciare la provenienza di ogni tripla;
-  \item usare \textbf{inferenza OWL RL} (reasoner \code{owlrl}) e
-        \textbf{regole SWRL} (motore custom a forward chaining) per derivare
-        conoscenza implicita: relazioni inverse e simmetriche, classificazioni
-        derivate come \code{MindBender} e legami di collaborazione frequente;
-  \item definire nove \textbf{competency questions} e le corrispondenti query
-        SPARQL commentate, coprendo aggregazioni (\code{GROUP BY}/\code{HAVING}),
-        costruzione di grafi (\code{CONSTRUCT}) e provenienza
-        (\code{GRAPH ?source});
-  \item fornire una \textbf{demo web} (FastAPI per l'API, Next.js/React e vis-network per il sito) e una
-        \textbf{CLI} che espongano catalogo, raccomandazioni, spiegazioni,
-        provenienza e statistiche, senza dipendere da endpoint pubblici a
-        runtime.
+Il grafo unisce dati provenienti da tre fonti:
+\begin{itemize}
+  \item TMDB, da cui provengono 100 film popolari (\code{ct:TMDB*}), 1\,019 persone tra registi e attori, 18 generi (17 principali pi\`u l'alias \code{ct:SciFi}), 879 tropi narrativi, collezioni, studi, paesi e lingue;
+  \item DBpedia, interrogata con una query SPARQL federata (\code{SERVICE}) per ottenere data e anno di nascita di 43 registi, collegati alle risorse esterne \code{dbr:*} tramite \code{owl:sameAs};
+  \item Wikidata, usata per associare il premio Oscar per il miglior film (\code{wd:Q102427}) ai vincitori presenti nel catalogo (\emph{Rocky} e \emph{Parasite}), anche qui collegati con \code{owl:sameAs}.
 \end{itemize}
-
-\subsection{Struttura della relazione}
-
-La \textbf{Sezione~\ref{sec:dominio}} presenta il dominio di CineTrope, le
-competency questions e le fonti dati. La
-\textbf{Sezione~\ref{sec:ontologia}} --- cuore della relazione --- descrive
-l'ontologia realizzata e le scelte di modellazione. La
-\textbf{Sezione~\ref{sec:pipeline}} descrive la pipeline ETL e l'architettura
-del sistema. La \textbf{Sezione~\ref{sec:reasoning}} analizza il ragionamento
-automatico e i suoi risultati numerici. La \textbf{Sezione~\ref{sec:sparql}}
-illustra le query SPARQL pi\`u significative, in particolare quelle di
-raccomandazione e di spiegazione. La \textbf{Sezione~\ref{sec:web}} descrive
-l'applicazione web e la CLI; la \textbf{Sezione~\ref{sec:valutazione}}
-valuta il sistema e ne discute i limiti in modo critico.
+Per riusare vocabolari standard, classi e propriet\`a sono allineate con \code{owl:equivalentClass} e \code{owl:equivalentProperty} a Schema.org (\code{schema:Movie}, \code{schema:Person}, \code{schema:director}), a DBpedia (\code{dbo:Film}, \code{dbo:Actor}, \code{dbo:MovieDirector}), a Wikidata (\code{wd:Q11424}, \code{wdt:P57}, \code{wdt:P166}) e a FOAF, usando inoltre Dublin Core per i metadati dell'ontologia e SKOS per le etichette dei generi. Per memorizzare la fonte di ogni tripla sono stati scelti i Named Graph in formato TriG al posto della reificazione \code{rdf:Statement}, che avrebbe quadruplicato il numero di triple rendendo molto pi\`u scomode le query.
 
 % ============================================================
-\section{CineTrope: dominio, obiettivi e dati}\label{sec:dominio}
+%  2. CLASSI PRIMITIVE E CLASSI DEFINITE
 % ============================================================
+\section{Classi primitive e classi definite}
 
-\subsection{Idea}
+\subsection{Classi primitive e disgiunzioni}
 
-CineTrope \`e un \emph{recommender} semantico per contenuti audiovisivi. Il
-flusso d'uso previsto dalla demo \`e:
+Nell'ontologia si distingue tra classi primitive, introdotte con \code{rdfs:subClassOf} (condizioni solo necessarie), e classi definite, introdotte con \code{owl:equivalentClass} (condizioni necessarie e sufficienti). Una classe primitiva non permette al reasoner di classificare da solo un individuo solo guardando i suoi attributi: gli individui di \code{Film} o \code{Persona} devono quindi essere dichiarati nei dati, oppure dedotti dal dominio/codominio di una propriet\`a o dalla conclusione di una regola.
 
-\begin{enumerate}[nosep]
-  \item l'utente sceglie un film dal catalogo;
-  \item il sistema calcola cinque raccomandazioni ordinate per rilevanza;
-  \item per ogni risultato mostra tropi, regista, attori e generi condivisi
-        con il film di partenza, ciascuno con la propria provenienza;
-  \item il grafo della spiegazione, prodotto da \code{CONSTRUCT}, \`e
-        visualizzato e navigabile nell'interfaccia.
-\end{enumerate}
+Alla base della gerarchia ci sono 10 classi primitive radice, dichiarate tutte disgiunte tra loro tramite l'assioma \code{owl:AllDisjointClasses}: \code{OperaAudiovisiva}, \code{Persona}, \code{Genere}, \code{Tropo}, \code{Premio}, \code{Paese}, \code{Lingua}, \code{Studio}, \code{Collezione} e \code{Fonte}. Se per errore un individuo venisse assegnato contemporaneamente a due di queste classi, ad esempio sia \code{Paese} sia \code{Lingua}, HermiT rileverebbe subito l'errore classificandolo in \code{owl:Nothing}. La classe \code{OperaAudiovisiva} \`e poi divisa in \code{Film} e \code{SerieTV} tramite \code{owl:disjointUnionOf}, che dice che ogni opera audiovisiva \`e un film oppure una serie TV, e mai entrambe le cose.
 
-La differenza rispetto a un filtro collaborativo \`e paradigmatica: la
-similarit\`a non \`e una distanza in uno spazio latente ma un
-\emph{percorso nel grafo di conoscenza}, che l'utente pu\`o ispezionare.
-Il punteggio \`e un'euristica trasparente, non un modello appreso.
+I generi cinematografici (\code{Action}, \code{ScienceFiction}, \code{SpeculativeFiction}, ecc.) sono stati modellati come individui della classe \code{Genere} collegati dalla propriet\`a transitiva \code{subGenreOf}, evitando di trattare lo stesso concetto sia come classe sia come individuo. Sulla classe \code{Film} sono anche presenti restrizioni universali (\code{only} in Prot\'eg\'e, cio\`e \code{owl:allValuesFrom}), come \code{directedBy only Regista} e \code{hasGenre only Genere}. Queste restrizioni sono messe come condizioni necessarie e non come classi definite perch\'e, con la \emph{Open World Assumption}, non si pu\`o mai escludere che esistano altri archi non ancora noti sul Web. Sotto \code{Persona} e \code{Film} si trovano infine i ruoli \code{Regista} e \code{Attore} e quattro sottoclassi (\code{AutoreInterprete}, \code{SequelDirector}, \code{VersatileAuteur}, \code{PremioFilm}) riempite dalle regole SWRL (Figura~\ref{fig:tbox}).
 
-\subsection{Competency questions}
+\begin{figure}[!ht]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    font=\sffamily\scriptsize,
+    prim/.style={rectangle, rounded corners=2.5pt, draw=ctblue!85, fill=ctlightblue, semithick, minimum height=5.4mm, inner xsep=5.5pt, align=center},
+    defn/.style={rectangle, rounded corners=2.5pt, draw=ctamber!90!black, fill=ctlightamber, double, double distance=0.8pt, minimum height=5.4mm, inner xsep=5pt, align=center},
+    defbox/.style={rectangle, rounded corners=3pt, draw=ctamber!90!black, fill=ctlightamber, double, double distance=0.8pt, inner sep=4.5pt, align=left},
+    swrlc/.style={rectangle, rounded corners=2.5pt, draw=ctpurple!85, fill=ctlightpurple, semithick, minimum height=5.2mm, inner xsep=4.5pt, align=center},
+    rootbox/.style={rectangle, rounded corners=2pt, draw=ctslate!55, fill=ctlightslate, minimum height=4.8mm, inner xsep=5pt, align=center},
+    isa/.style={-{Stealth[length=1.8mm,width=1.3mm]}, draw=ctslate!85, semithick},
+    disj/.style={{Stealth[length=1.6mm,width=1.2mm]}-{Stealth[length=1.6mm,width=1.2mm]}, draw=ctred!85, dashed, semithick}
+  ]
+    % Altre 8 classi radice disgiunte
+    \node[rootbox] at (8.2, 4.65) {Altre 8 classi radice disgiunte (\code{AllDisjointClasses}): \code{Genere}, \code{Tropo}, \code{Premio}, \code{Paese}, \code{Lingua}, \code{Studio}, \code{Collezione}, \code{Fonte}};
 
-Seguendo la metodologia del corso, prima della modellazione sono state
-definite le domande a cui il sistema deve saper rispondere. Le nove
-\emph{competency questions} (CQ) di CineTrope, implementate in
-\code{cinetrope/queries.py} ed eseguibili dalla UI, dall'API e dalla CLI,
-sono riportate in tabella~\ref{tab:cq}.
+    % Livello 1: radici principali
+    \node[prim] (oa) at (4.1, 3.75) {OperaAudiovisiva};
+    \node[prim] (pers) at (12.8, 3.75) {Persona};
+    \draw[disj] (oa) -- node[above=1pt, font=\sffamily\tiny, text=ctred!90!black] {disjoint} (pers);
 
-\begin{table}[ht]
-\centering
-\caption{Le competency questions di CineTrope.}
-\label{tab:cq}
-\small
-\begin{tabular}{@{}clp{8.6cm}@{}}
-\toprule
-\textbf{ID} & \textbf{Titolo} & \textbf{Domanda} \\
-\midrule
-cq1 & Tropi condivisi & Quali film condividono almeno due tropi con
-\emph{Inception}? \\
-cq2 & Regista e tropo & Quali film sono diretti da persone che hanno
-lavorato su opere con lo stesso tropo? \\
-cq3 & MindBender & Quali film sono classificati come \code{MindBender}
-dalle regole SWRL? \\
-cq4 & Provenienza & Da quale fonte proviene l'asserzione ``Inception usa
-\code{dreams}''? \\
-cq5 & Raccomandazioni & Quali film condividono tropi, regista, attori o
-generi con un film scelto? \\
-cq6 & Collaborazioni & Quali persone sono collegate da
-\code{hasFrequentCollaborator}? \\
-cq7 & Gerarchia generi & Quali generi sono sottogeneri di altri generi? \\
-cq8 & Fonti & Quante triple asserisce ciascun named graph? \\
-cq9 & Co-star & Quali attori hanno recitato insieme? \\
-\bottomrule
-\end{tabular}
-\end{table}
+    % Livello 2: OperaAudiovisiva -> SerieTV / Film
+    \node[prim] (serie) at (1.0, 2.75) {SerieTV};
+    \node[prim] (film) at (5.0, 2.75) {Film {\tiny(\code{equivalentClass Movie})}};
+    \draw[isa] (serie.north) |- (4.1, 3.28) -- (oa.south);
+    \draw[isa] (film.north) |- (4.1, 3.28);
+    \draw[disj] (serie.east) -- node[above=1pt, font=\sffamily\tiny, text=ctred!90!black] {disjointUnionOf} (film.west);
 
-Le CQ guidano direttamente le scelte ontologiche: la cq3 richiede una classe
-derivata (\`e una regola, non un dato); la cq4 richiede la provenienza per
-asserzione (named graph); la cq9 richiede una propriet\`a simmetrica; la cq6
-richiede il ponte fra aggregazione ETL e regola SWRL.
+    % Livello 3 sotto Film: 3 rami ortogonali puliti (zero incroci)
+    \node[defbox, text width=3.95cm] (fnum) at (2.05, 0.85) {%
+      {\scriptsize\color{ctamber!90!black}Classi definite (soglie e relazioni)}\\[2pt]
+      {\tiny\code{AcclaimedFilm}, \code{Blockbuster}\\
+      \code{EpicFilm}, \code{EnsembleFilm}\\
+      \code{MultiGenreFilm}, \code{CollectionFilm}\\
+      \code{AwardedFilm}\\
+      \code{ProfitableFilm} {\color{ctred!85}(disjoint)} \code{BoxOfficeFlop}}%
+    };
+    \node[defbox, text width=2.85cm] (fbool) at (5.75, 0.95) {%
+      {\scriptsize\color{ctamber!90!black}Classi definite (booleane)}\\[2pt]
+      {\tiny\code{AcclaimedBlockbuster}\\
+      \code{NotableFilm} (unione)\\
+      \code{StandardLengthFilm}\\
+      ({\color{ctred!85}not} \code{EpicFilm})}%
+    };
+    \node[swrlc] (premio) at (8.15, 1.15) {PremioFilm\\{\tiny (SWRL)}};
 
-\subsection{Fonti dati e materializzazione}
+    \draw[isa] (fnum.north) |- (5.0, 2.15) -- (film.south);
+    \draw[isa] (fbool.north) |- (5.0, 2.15);
+    \draw[isa] (premio.north) |- (5.0, 2.15);
 
-Le fonti esterne del progetto sono:
+    % Livello 2: Persona -> Regista / Attore
+    \node[prim] (reg) at (11.5, 2.75) {Regista};
+    \node[prim] (att) at (15.35, 2.75) {Attore};
+    \draw[isa] (reg.north) |- (12.8, 3.28) -- (pers.south);
+    \draw[isa] (att.north) |- (12.8, 3.28);
 
-\begin{itemize}[nosep]
-  \item \textbf{TMDB}: fonte canonica del catalogo. Lo script
-        \code{scripts/import\_tmdb.py} importa 500 film con titolo, anno,
-        regia, primi 10 attori accreditati, generi e \emph{keyword}; ogni
-        keyword diventa un individuo della classe \code{Tropo} e gli ID
-        vengono stabilizzati come \code{TMDB<id>} per evitare duplicati fra
-        importazioni;
-  \item \textbf{DBpedia}: arricchimento federato delle date di nascita dei
-        registi tramite la query \code{SERVICE} descritta nella
-        Sezione~\ref{sec:sparql}; il risultato viene
-        \emph{materializzato} in \code{data/raw/} (file
-        \code{dbpedia\_birthdates.json}) e ricaricato nel named graph
-        dedicato;
-  \item \textbf{Wikidata}: metadati biografici inclusi nel dataset locale
-        \code{data/raw/people.json};
-  \item \textbf{analisi locale}: gerarchia dei generi curata manualmente in
-        \code{data/raw/genres.json}.
-\end{itemize}
+    % Livello 3 sotto Persona (albero ortogonale senza incroci)
+    \node[defn] (aut) at (9.9, 1.4) {Auteur};
+    \node[defn] (vet) at (11.75, 1.4) {VeteranDirector};
+    \node[swrlc] (seqd) at (13.6, 1.4) {SequelDirector\\{\tiny (SWRL)}};
+    \node[defn] (ra) at (15.45, 1.4) {RegistaAttore};
 
-La decisione architetturale fondamentale \`e la \textbf{materializzazione
-locale}: nessun endpoint pubblico viene contattato a runtime. Le query
-federate sono usate \emph{solo} durante l'ETL, come raccomandato dal testo
-di progetto, per rendere la demo rapida, ripetibile e indipendente
-dall'indisponibilit\`a dei servizi pubblici. Inoltre, come da indicazioni
-del corso, si \`e preferito un dataset \emph{piccolo ma coerente} a uno
-ampio ma rumoroso: la qualit\`a delle raccomandazioni dipende dalla
-coerenza del grafo, non dalla sua dimensione.
+    \draw[isa] (aut.north) |- (11.5, 2.15) -- (reg.south);
+    \draw[isa] (vet.north) |- (11.5, 2.15);
+    \draw[isa] (seqd.north) |- (11.5, 2.15);
+    \draw[isa] (15.05, 1.67) |- (11.5, 2.15);
+    \draw[isa] (ra.north) -- (att.south);
 
-% ============================================================
-\section{L'ontologia CineTrope}\label{sec:ontologia}
-% ============================================================
+    % Livello 4 sotto Persona
+    \node[swrlc] (vers) at (9.85, 0.25) {VersatileAuteur\\{\tiny (SWRL)}};
+    \node[defn] (va) at (11.9, 0.25) {VeteranAuteur};
+    \node[swrlc] (ai) at (15.45, 0.25) {AutoreInterprete\\{\tiny (SWRL)}};
 
-L'ontologia \`e serializzata in Turtle in
-\code{data/ontology/cinetrope.ttl} e dichiarata come
-\code{owl:Ontology} nel namespace \code{http://example.org/cinetrope\#}
-(prefisso \code{:}). Questa sezione ne descrive i componenti e le scelte di
-modellazione, mettendole in relazione con la teoria.
+    \draw[isa] (vers.north) -- (aut.south);
+    \draw[isa] (va.north) -- (vet.south);
+    \draw[isa] (va.north west) -- (aut.south east);
+    \draw[isa] (ai.north) -- (ra.south);
 
-\subsection{Classi}
-
-La tassonomia delle classi \`e riassunta in
-figura~\ref{fig:classLists} e nel listato~\ref{lst:classi}.
-
-\begin{figure}[ht]
-\centering
-\begin{tikzpicture}[
-  every node/.style={draw, rounded corners=2pt, align=center, font=\small,
-    inner sep=4pt, minimum height=1.5em},
-  sub/.style={-{Latex[length=2mm]}, thick},
-  label/.style={font=\scriptsize\itshape, midway, right=2pt}
-]
-\node (oa) {\textbf{OperaAudiovisiva}};
-\node[below left=1.05cm and 1.5cm of oa] (film) {Film};
-\node[below right=1.05cm and 1.5cm of oa] (tv) {SerieTV};
-\node[below=1.05cm of film] (mb) {MindBender};
-\node[below right=1.05cm and 0.4cm of film] (persona) {\textbf{Persona}};
-\node[below left=1.05cm and 0.4cm of persona] (regista) {Regista};
-\node[below right=1.05cm and 0.4cm of persona] (attore) {Attore};
-\draw[sub] (film) -- node[label] {subClassOf} (oa);
-\draw[sub] (tv) -- node[label, left=2pt] {subClassOf} (oa);
-\draw[sub] (mb) -- node[label] {subClassOf} (film);
-\draw[sub] (regista) -- node[label] {subClassOf} (persona);
-\draw[sub] (attore) -- node[label] {subClassOf} (persona);
-\end{tikzpicture}
-\caption{Tassonomia principale dell'ontologia CineTrope.}
-\label{fig:classLists}
+    % Legenda compatta in basso
+    \node[font=\sffamily\tiny, text=ctslate] (ltitle) at (4.4, -0.6) {Legenda:};
+    \node[prim, minimum height=4.2mm] (l1) at (6.0, -0.6) {Classe primitiva};
+    \node[defn, minimum height=4.2mm] (l2) at (8.55, -0.6) {Classe definita (HermiT)};
+    \node[swrlc, minimum height=4.2mm] (l3) at (11.35, -0.6) {Popolata da SWRL};
+    \begin{scope}[on background layer]
+      \node[rectangle, rounded corners=3pt, draw=black!15, fill=ctlightslate!45, inner sep=3.5pt, fit=(ltitle)(l1)(l2)(l3)] {};
+    \end{scope}
+  \end{tikzpicture}%
+  }
+  \caption{Gerarchia delle classi in \code{core.ttl}: le classi definite sotto \code{Film} sono raggruppate per tipo (dettaglio completo in Tabella~\ref{tab:defined}) per mantenere il grafo leggibile senza incroci.}
+  \label{fig:tbox}
 \end{figure}
 
-\begin{lstlisting}[style=ttl, caption={Frammento di
-\code{data/ontology/cinetrope.ttl}: classi principali.}, label={lst:classi}]
-@prefix : <http://example.org/cinetrope#> .
-@prefix owl: <http://www.w3.org/2002/07/owl#> .
-@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+\subsection{Le 16 classi definite in Prot\'eg\'e}
 
-:OperaAudiovisiva a owl:Class ;
-    rdfs:label "Opera audiovisiva"@it .
+Nessun film o regista \`e assegnato manualmente alle 16 classi definite mostrate in Tabella~\ref{tab:defined}: \`e HermiT a classificarli automaticamente valutando le definizioni scritte in Prot\'eg\'e.
 
-:Film a owl:Class ;
-    rdfs:subClassOf :OperaAudiovisiva ;
-    owl:disjointWith :SerieTV ;
-    rdfs:label "Film"@it .
-
-:SerieTV a owl:Class ;
-    rdfs:subClassOf :OperaAudiovisiva .
-
-:Movie a owl:Class ;
-    owl:equivalentClass :Film .
-
-:Regista a owl:Class ; rdfs:subClassOf :Persona .
-:Attore a owl:Class ; rdfs:subClassOf :Persona .
-
-:MindBender a owl:Class ;
-    rdfs:subClassOf :Film ;
-    rdfs:comment "Classe derivata dalla regola SWRL: un film con
-      UnreliableNarrator e TwistEnding e' un MindBender."@it .
-\end{lstlisting}
-
-Le scelte significative sono:
-
-\begin{itemize}
-  \item \textbf{Superclasse \code{OperaAudiovisiva}}: il dominio include
-        film e serie TV; le propriet\`a comuni (\code{hasGenre},
-        \code{directedBy}, \code{starring}, \code{hasTrope},
-        \code{releaseYear}) hanno domain su di essa, cos\`icch\'e la stessa
-        relazione \`e riusabile per entrambi i tipi di opera senza
-        duplicare vocaboli (\emph{union pattern} su classi concrete);
-  \item \textbf{\code{Film owl:disjointWith SerieTV}}: l'assioma di
-        disgiunzione serve esattamente allo scopo visto a lezione ---
-        \emph{rilevare} classificazioni incompatibili nei dati importati;
-        il controllo \code{film\_and\_series} della validazione
-        (Sezione~\ref{sec:validazione}) verifica che nessuna risorsa sia
-        entrambe le cose;
-  \item \textbf{allineamento terminologico}: \code{Movie} \`e dichiarata
-        \code{owl:equivalentClass} di \code{Film}, e \code{TVSeries} di
-        \code{SerieTV}: \`e l'applicazione diretta della
-        conciliazione di termini; un vocabolario esterno che parla di
-        \code{Movie} viene ricondotto automaticamente a \code{Film};
-  \item \textbf{classi di ruolo}: \code{Regista} e \code{Attore} sono
-        sottoclassi di \code{Persona}; un individuo pu\`o avere entrambi i
-        ruoli (non sono disgiunte), cosa frequente nei dati reali;
-  \item \textbf{\code{MindBender} \`e una classe \emph{derivata}}: non \`e
-        mai asserita nei dati, ma \`e conclusa dalla regola SWRL
-        corrispondente (Sezione~\ref{sec:swrl}). Essere sottoclasse di
-        \code{Film} significa che ogni istanza inferita gode anche di tutte
-        le propriet\`a dei film.
-\end{itemize}
-
-Completano il vocabolario di classi: \code{Genere}, \code{Tropo},
-\code{ElementoDescrittivo}, \code{Scena}, \code{Fonte}. La classe
-\code{ElementoDescrittivo} modella le keyword TMDB non narrative
-(ambientazioni, oggetti, contesti): nell'importazione corrente tutte le
-keyword sono trattate come \code{Tropo} per massimizzare la copertura delle
-raccomandazioni, ma la distinzione resta disponibile nell'ontologia per una
-curation futura --- esempio di come l'ontologia codifichi anche la
-\emph{visione} del dominio, non solo i dati presenti.
-
-\subsection{Propriet\`a}
-
-Il listato~\ref{lst:props} mostra la dichiarazione tipica delle
-propriet\`a; la tabella~\ref{tab:props} riporta per ciascuna domain, range
-e caratteristiche.
-
-\begin{lstlisting}[style=ttl, caption={Frammento dell'ontologia:
-propriet\`a inverse, simmetriche ed equivalente.}, label={lst:props}]
-:directedBy a owl:ObjectProperty ;
-    owl:inverseOf :directorOf ;
-    rdfs:domain :OperaAudiovisiva ;
-    rdfs:range :Regista .
-
-:coStarsWith a owl:ObjectProperty , owl:SymmetricProperty ;
-    rdfs:domain :Attore ;
-    rdfs:range :Attore .
-
-:usesTrope a owl:ObjectProperty ;
-    owl:equivalentProperty :hasTrope ;
-    rdfs:domain :OperaAudiovisiva ;
-    rdfs:range :Tropo .
-
-:releaseYear a owl:DatatypeProperty ;
-    rdfs:domain :OperaAudiovisiva ;
-    rdfs:range xsd:gYear .
-\end{lstlisting}
-
-\begin{table}[ht]
-\centering
-\caption{Propriet\`a dell'ontologia CineTrope.}
-\label{tab:props}
-\footnotesize
-\begin{tabular}{@{}llll@{}}
-\toprule
-\textbf{Propriet\`a} & \textbf{Domain} & \textbf{Range} & \textbf{Caratteristiche} \\
-\midrule
-\code{hasGenre} & OperaAudiovisiva & Genere & --- \\
-\code{subGenreOf} & Genere & Genere & transitiva \\
-\code{directedBy} & OperaAudiovisiva & Regista & inversa di \code{directorOf} \\
-\code{directorOf} & Regista & OperaAudiovisiva & inversa di \code{directedBy} \\
-\code{starring} & OperaAudiovisiva & Attore & inversa di \code{actedIn} \\
-\code{actedIn} & Attore & OperaAudiovisiva & inversa di \code{starring} \\
-\code{coStarsWith} & Attore & Attore & simmetrica \\
-\code{hasTrope} & OperaAudiovisiva & Tropo & inversa di \code{tropeUsedIn} \\
-\code{usesTrope} & OperaAudiovisiva & Tropo & equivalente a \code{hasTrope} \\
-\code{tropeUsedIn} & Tropo & OperaAudiovisiva & inversa di \code{hasTrope} \\
-\code{hasElement} & OperaAudiovisiva & ElementoDescrittivo & inv.\ \code{elementUsedIn} \\
-\code{hasScene} & OperaAudiovisiva & Scena & inversa di \code{sceneIn} \\
-\code{annotatedWith} & Scena & Tropo & --- \\
-\code{statedBy} & Scena & Fonte & --- \\
-\code{collaboratedWith} & Persona & Persona & simmetrica \\
-\code{frequentCollaboration} & Persona & Persona & simmetrica, da ETL \\
-\code{hasFrequentCollaborator} & Persona & Persona & simmetrica, inferita SWRL \\
-\code{releaseYear} & OperaAudiovisiva & \code{xsd:gYear} & datatype property \\
-\code{birthDate} & Persona & \code{xsd:date} & datatype property \\
-\midrule
-\multicolumn{4}{@{}l@{}}{\emph{vocabolario del grafo di spiegazione}} \\
-\code{recommends} & Film & Film & --- \\
-\code{recommendedBecause} & Film & Tropo & --- \\
-\code{sharesTropeWith} & Film & Film & --- \\
-\code{sharesDirectorWith} & Film & Film & --- \\
-\code{sharesActorWith} & Film & Film & --- \\
-\code{sharesGenreWith} & Film & Film & --- \\
-\code{assertedIn} & rdfs:Resource & Fonte & --- \\
-\bottomrule
-\end{tabular}
+\begin{table}[!ht]
+  \centering
+  \scriptsize
+  \caption{Le 16 classi definite dell'ontologia espresse nella sintassi Manchester di Prot\'eg\'e.}
+  \label{tab:defined}
+  \begin{tabularx}{\textwidth}{@{}lXr@{}}
+    \toprule
+    Classe definita & Definizione in Prot\'eg\'e (\code{Equivalent To}) & Individui HermiT \\
+    \midrule
+    \code{AcclaimedFilm} & \code{Film and (voteAverage some xsd:decimal[>= 7.5])} & 48 \\
+    \code{Blockbuster} & \code{Film and (revenue some xsd:integer[>= 500000000])} & 17 \\
+    \code{EpicFilm} & \code{Film and (runtime some xsd:integer[>= 150])} & 16 \\
+    \code{EnsembleFilm} & \code{Film and (castSize some xsd:integer[>= 7])} & 97 \\
+    \code{ProfitableFilm} & \code{Film and (roi some xsd:decimal[>= 2.0])} & 41 \\
+    \code{BoxOfficeFlop} & \code{Film and (budget some xsd:integer[>= 20000000]) and (roi some xsd:decimal[> 0.0, < 1.0])} & 10 \\
+    \code{VeteranDirector} & \code{Regista and (birthYear some xsd:integer[<= 1975])} & 29 \\
+    \code{CollectionFilm} & \code{Film and (partOfCollection some Collezione)} & 24 \\
+    \code{Auteur} & \code{Regista and (directorOf some AcclaimedFilm)} & 64 \\
+    \code{AwardedFilm} & \code{Film and (awardCode value "OSCAR\_BEST\_PICTURE")} & 2 \\
+    \code{MultiGenreFilm} & \code{Film and (hasGenre min 3 Genere)} & 61 \\
+    \code{AcclaimedBlockbuster} & \code{AcclaimedFilm and Blockbuster} & 16 \\
+    \code{RegistaAttore} & \code{Regista and Attore} & 7 \\
+    \code{VeteranAuteur} & \code{Auteur and VeteranDirector} & 18 \\
+    \code{NotableFilm} & \code{AcclaimedFilm or AwardedFilm or Blockbuster} & 49 \\
+    \code{StandardLengthFilm} & \code{Film and (not EpicFilm)} & 83 \\
+    \bottomrule
+  \end{tabularx}
 \end{table}
 
-Ogni costrutto ha una funzione precisa nell'applicazione:
-
-\begin{itemize}
-  \item \textbf{coppie inverse} (\code{directedBy}/\code{directorOf},
-        \code{starring}/\code{actedIn}, \code{hasTrope}/\code{tropeUsedIn},
-        \code{hasElement}/\code{elementUsedIn},
-        \code{hasScene}/\code{sceneIn}): la lezione sul ``matrimonio di
-        Shakespeare'' ha mostrato il problema: senza inverso dichiarato, la
-        query \code{SELECT ?film WHERE \{?film :directorOf :Nolan\}} non
-        trova nulla. CineTrope dichiara gli inversi in modo che il reasoner
-        \emph{completi} il grafo in entrambe le direzioni; i contatori della
-        Sezione~\ref{sec:reasoning} mostrano 554 \code{directorOf} e 4.875
-        \code{actedIn} \emph{inferite} a partire dai dati direzionali
-        importati;
-  \item \textbf{propriet\`a simmetriche} (\code{coStarsWith},
-        \code{collaboratedWith}, \code{frequentCollaboration},
-        \code{hasFrequentCollaborator}): il fatto ``due attori recitano
-        insieme'' \`e per natura simmetrico; dichiarare
-        \code{owl:SymmetricProperty} evita di asserire entrambe le direzioni
-        e --- come dettagliato nella Sezione~\ref{sec:reasoning} --- il
-        progetto lascia \code{coStarsWith} monodirezionale nei dati derivati
-        proprio per rendere l'inferenza OWL visibile e verificabile;
-  \item \textbf{propriet\`a equivalente}: \code{usesTrope
-        owl:equivalentProperty hasTrope} \`e l'applicazione della
-        conciliazione di termini vista a lezione (il caso
-        \code{borrows}/\code{checkedOut} delle biblioteche): un vocabolario
-        esterno che usi \code{usesTrope} viene fuso con quello interno senza
-        duplicare i dati;
-  \item \textbf{\code{subGenreOf} transitiva}: la gerarchia dei generi
-        (\emph{ScienceFiction subGenreOf Fantascienza}, ecc.) beneficia della
-        transitivit\`a: le query che attraversano la gerarchia non devono
-        enumerare i livelli intermedi.
-\end{itemize}
-
-\subsection{I generi come individui}
-
-Una scelta di modellazione discussa esplicitamente: i generi sono
-\textbf{individui} della classe \code{Genere}, collegati da
-\code{subGenreOf}, e non classi OWL. L'alternativa --- il \emph{punning}
-OWL 2, in cui un genere come \code{ScienceFiction} sarebbe
-contemporaneamente una \code{owl:Class} (per classificare i film) e un
-individuo di \code{Genere} (per avere etichette, gerarchia e metadati) ---
-\`e stata valutata e scartata, perch\'e la modellazione a individui basta
-agli scopi del progetto: la relazione film--genere \`e una normale propriet\`a
-\code{hasGenre}, la gerarchia \`e una propriet\`a transitiva tra individui, e
-le query restano uniformi. Durante l'ETL l'identificatore TMDB
-\code{SciFi} viene normalizzato in \code{ScienceFiction}, mentre
-l'allineamento tra terminologie \`e delegato a
-\code{owl:equivalentClass}/\code{owl:equivalentProperty} dove serve. Questa
-\`e un'applicazione consapevole del principio ``la conciliazione dei
-termini si fa con assiomi, non rinominando i dati''.
-
-\subsection{Restrizioni OWL e validazione}\label{sec:validazione}
-
-L'ontologia dichiara due restrizioni di cardinalit\`a:
-
-\begin{lstlisting}[style=ttl, caption={Restrizioni di cardinalit\`a su
-\code{Film}.}]
-:Film rdfs:subClassOf [
-    a owl:Restriction ;
-    owl:onProperty :directedBy ;
-    owl:minCardinality "1"^^xsd:nonNegativeInteger
-] .
-
-:Film rdfs:subClassOf [
-    a owl:Restriction ;
-    owl:onProperty :releaseYear ;
-    owl:maxCardinality "1"^^xsd:nonNegativeInteger
-] .
-\end{lstlisting}
-
-Come discusso a lezione, il reasoner serve a \emph{individuare} le
-incoerenze, non a correggerle. C'\`e per\`o un limite tecnico preciso,
-dichiarato onestamente nel progetto: il profilo \textbf{OWL RL} non copre
-tutte le cardinalit\`a di OWL 2 DL (in particolare non le cardinalit\`a
-qualificate su classi arbitrarie), quindi il progetto affianca alle
-restrizioni dei \textbf{controlli SPARQL espliciti} eseguiti
-all'ETL e salvati nel report di build:
-
-\begin{itemize}[nosep]
-  \item \code{missing\_director}: film senza alcun \code{directedBy}
-        (violazione del vincolo min);
-  \item \code{missing\_year}: film senza \code{releaseYear};
-  \item \code{multiple\_years}: film con pi\`u anni di uscita (violazione
-        del vincolo max, individuata con \code{GROUP BY}/\code{HAVING});
-  \item \code{film\_and\_series}: risorse sia \code{Film} sia
-        \code{SerieTV} (violazione della disgiunzione);
-  \item \code{owl\_nothing}: individui classificati \code{owl:Nothing} dal
-        reasoner, cio\`e rese inconsistenti da qualche assioma.
-\end{itemize}
-
-Nel dataset corrente tutti i controlli restituiscono zero violazioni. Si
-noti la coerenza metodologica con l'OWA: i controlli \emph{segnalano} dati
-mancanti o ambigui senza sostituirli con valori inventati.
-
-\subsection{Named graph e provenienza}
-
-Le fonti sono modellate come individui della classe \code{Fonte} e usate
-come nomi dei relativi named graph. La tabella~\ref{tab:graphs} riporta
-l'organizzazione del dataset (un file TriG con quadruple).
-
-\begin{table}[ht]
-\centering
-\caption{Named graph del dataset CineTrope.}
-\label{tab:graphs}
-\small
-\begin{tabular}{@{}lp{9.8cm}@{}}
-\toprule
-\textbf{Named graph} & \textbf{Contenuto} \\
-\midrule
-\code{:Ontology} & schema RDFS/OWL e vocabolario (cinetrope.ttl) \\
-\code{:TMDB} & titoli, anni, regia, cast, generi e keyword importati \\
-\code{:Wikidata} & metadati strutturati delle persone (date di nascita) \\
-\code{:DBpedia} & date di nascita arricchite via \code{SERVICE} \\
-\code{:TvTropes} & riservato alle annotazioni narrative esterne \\
-\code{:LocalAnalysis} & generi e gerarchie curati nel dataset locale \\
-\code{:Derived} & co-star e collaborazioni calcolate con \code{CONSTRUCT} \\
-\code{:Inferred} & chiusura OWL RL e conseguenze SWRL \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-La provenienza \`e interrogabile direttamente, senza reificazione, come
-illustrato a lezione:
-
-\begin{lstlisting}[style=sparql, caption={Provenienza di un'asserizione
-tramite named graph (\code{05\_provenance\_assertion.rq}).}]
-PREFIX : <http://example.org/cinetrope#>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-
-SELECT ?source ?sourceLabel WHERE {
-  GRAPH ?source {
-    :TMDB27205 :hasTrope :dreams .
-  }
-  OPTIONAL { ?source rdfs:label ?sourceLabel }
-}
-\end{lstlisting}
-
-Il grafo di spiegazione collega poi i fatti alle fonti con la propriet\`a
-\code{assertedIn}, cos\`icch\'e anche la visualizzazione vis.js espone la
-provenienza di ogni arco. Il confronto fra sorgenti --- tema della lezione
-sull'integrazione --- \`e qui ridotto a una sola clausola
-\code{GRAPH ?source}.
-
-% ============================================================
-\section{Pipeline dati e architettura}\label{sec:pipeline}
-% ============================================================
-
-L'architettura segue la pipeline consigliata dal testo di progetto
-(API/ETL $\rightarrow$ triple RDF $\rightarrow$ ontologia $\rightarrow$
-reasoner $\rightarrow$ store $\rightarrow$ interfaccia). La
-figura~\ref{fig:arch} mostra il flusso di costruzione e la
-tabella~\ref{tab:moduli} i componenti software.
-
-\begin{figure}[ht]
-\centering
-\begin{tikzpicture}[
-  node distance=0.55cm and 1.4cm,
-  box/.style={draw, rounded corners=2pt, align=center, font=\scriptsize,
-    inner sep=5pt, minimum width=2.6cm, minimum height=1.6em},
-  data/.style={box, fill=black!4},
-  proc/.style={box},
-  store/.style={box, fill=black!10},
-  app/.style={box, fill=black!4},
-  arr/.style={-{Latex[length=2mm]}, thick}
-]
-\node[data] (raw) {data/raw/*.json\\TMDB, DBpedia,\\Wikidata, generi};
-\node[proc, right=of raw] (etl) {ETL rdflib\\(cinetrope/etl.py)};
-\node[data, right=of etl] (ont) {cinetrope.ttl\\+ regole SWRL};
-\node[store, below=of etl] (ds) {Dataset rdflib\\named graph per fonte};
-\node[proc, right=of ds] (derive) {CONSTRUCT derivati\\co-star, collaborazioni};
-\node[proc, below=of ds] (owlrl) {OWL RL (owlrl)\\+ SWRL custom};
-\node[store, below=of owlrl] (trig) {store.trig\\+ build\_report.json};
-\node[app, below=of derive] (api) {FastAPI\\API JSON};
-\node[app, below=of api] (ui) {Next.js + vis-network / CLI\\UI web};
-
-\draw[arr] (raw) -- (etl);
-\draw[arr] (ont) -- (ds);
-\draw[arr] (etl) -- (ds);
-\draw[arr] (ds) -- (derive);
-\draw[arr] (derive) -- (owlrl);
-\draw[arr] (owlrl) -- (trig);
-\draw[arr] (trig) -- (api);
-\draw[arr] (api) -- (ui);
-\end{tikzpicture}
-\caption{Pipeline di costruzione del knowledge graph e stack applicativo.}
-\label{fig:arch}
-\end{figure}
-
-\begin{table}[ht]
-\centering
-\caption{Componenti software del progetto.}
-\label{tab:moduli}
-\small
-\begin{tabular}{@{}lp{10.4cm}@{}}
-\toprule
-\textbf{File} & \textbf{Ruolo} \\
-\midrule
-\code{cinetrope/etl.py} & costruisce il dataset RDF e i named graph \\
-\code{cinetrope/reasoning.py} & OWL RL con \code{owlrl}, inferenze e validazione \\
-\code{cinetrope/swrl.py} & parser ed esecuzione delle regole SWRL \\
-\code{cinetrope/queries.py} & caricamento, rendering e competency questions \\
-\code{cinetrope/store.py} & API applicativa: catalogo, raccomandazioni, spiegazioni, provenienza \\
-\code{cinetrope/web.py} & rotte JSON FastAPI \\
-\code{cinetrope/search.py} & query builder con filtri e autosuggest \\
-\code{web/} & sito Next.js 15 / React 19 (poster, ricerca, grafo vis-network) \\
-\code{cinetrope/cli.py} & interfaccia da terminale \\
-\code{cinetrope/tmdb.py} & client TMDB e importazione keyword/cast \\
-\code{scripts/pipeline.py} & entry point unico: fetch TMDB e DBpedia, validazione TBox, ETL, reasoner e build dello store \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{ETL: dai JSON alle triple}
-
-La funzione \code{build\_catalog} in \code{cinetrope/etl.py} legge i dati
-grezzi e popola un \code{Dataset} rdflib in modalit\`a \code{default\_union}:
-
-\begin{itemize}[nosep]
-  \item \code{\_load\_ontology} carica \code{cinetrope.ttl} nel grafo
-        \code{:Ontology};
-  \item \code{\_add\_source\_facts} scrive generi e gerarchia in
-        \code{:LocalAnalysis} e le keyword TMDB in \code{:TMDB} (ogni
-        keyword diventa un individuo \code{:Tropo} con \code{rdfs:label}
-        in italiano);
-  \item \code{\_add\_people} crea le persone con ID locali derivati dal nome
-        (\code{slugify}) e i tipi \code{:Persona}, \code{:Regista},
-        \code{:Attore}; le date di nascita finiscono nel grafo della fonte
-        (\code{:DBpedia} se arricchite, \code{:Wikidata} altrimenti);
-  \item \code{\_add\_films} crea un individuo per opera con ID stabile
-        \code{TMDB<id>}, tipi \code{:Film}/\code{:SerieTV},
-        \code{rdfs:label}, \code{:releaseYear} tipato \code{xsd:gYear},
-        e le relazioni \code{:hasGenre}, \code{:directedBy},
-        \code{:starring}, \code{:hasTrope};
-  \item \code{\_add\_derived\_relations} calcola con \code{CONSTRUCT} le
-        co-star e le collaborazioni e, con una query aggregata, individua
-        le collaborazioni frequenti.
-\end{itemize}
-
-Il punto metodologicamente interessante \`e la divisione del lavoro fra
-\textbf{ETL, SPARQL e regole}: le relazioni che dipendono da conteggi
-(\`e il limite delle aggregazioni in SWRL) sono calcolate da query
-\code{CONSTRUCT} con \code{GROUP BY}/\code{HAVING} e materializzate nel
-grafo \code{:Derived}; le conseguenze logiche sono demandate al reasoner.
-Un esempio \`e \code{derive\_co\_stars.rq}:
-
-\begin{lstlisting}[style=sparql, caption={Materializzazione ETL delle
-co-star (una sola direzione, per mostrare l'inferenza OWL).}]
-PREFIX : <http://example.org/cinetrope#>
-
-CONSTRUCT { ?actor1 :coStarsWith ?actor2 . }
-WHERE {
-  ?work :starring ?actor1, ?actor2 .
-  FILTER (STR(?actor1) < STR(?actor2))
-}
-\end{lstlisting}
-
-La condizione \code{STR(?a) < STR(?b)} garantisce una sola tripla per
-coppia; la direzione inversa --- come vedremo --- sar\`a inferita dalla
-simmetria dichiarata in OWL. Le collaborazioni frequenti usano invece
-l'aggregazione:
-
-\begin{lstlisting}[style=sparql, caption={Rilevamento delle collaborazioni
-frequenti: il conteggio che SWRL non pu\`o fare.}, label={lst:frequent}]
-PREFIX : <http://example.org/cinetrope#>
-
-CONSTRUCT { ?p1 :frequentCollaboration ?p2 . }
-WHERE {
-  SELECT ?p1 ?p2 (COUNT(DISTINCT ?work) AS ?works)
-  WHERE {
-    ?p1 :collaboratedWith ?p2 .
-    ?work :directedBy|:starring ?p1 , ?p2 .
-  }
-  GROUP BY ?p1 ?p2
-  HAVING (COUNT(DISTINCT ?work) > 3)
-}
-\end{lstlisting}
-
-La regola SWRL completa poi il quadro collegando gli individui con
-\code{hasFrequentCollaborator} (Sezione~\ref{sec:swrl}).
-
-% ============================================================
-\section{Ragionamento automatico}\label{sec:reasoning}
-% ============================================================
-
-\subsection{Chiusura OWL RL}
-
-Il ragionamento \`e implementato in \code{cinetrope/reasoning.py} con la
-libreria \code{owlrl}:
-
-\begin{lstlisting}[style=py, caption={Esecuzione della chiusura OWL RL e
-delle regole SWRL (cinetrope/reasoning.py).}]
-def run_reasoning(dataset):
-    union = _union_graph(dataset)      # unione di tutti i grafi espliciti
-    explicit = set(union)
-
-    _run_owlrl(union)                  # prima chiusura OWL RL + RDFS
-    swrl_stats = apply_swrl(union, load_rule_graph())
-    _run_owlrl(union)                  # seconda chiusura dopo le regole
-
-    inferred = {                        # solo triple che toccano il ns CineTrope
-        (s, p, o) for s, p, o in (set(union) - explicit)
-        if _is_cinetrope(s) or _is_cinetrope(p) or _is_cinetrope(o)
-        and not (p == OWL.sameAs and s == o)
-    }
-    dataset.graph(CT.Inferred).add(...)  # salvate nel grafo :Inferred
-\end{lstlisting}
-
-La strategia \`e in tre passi:
-
-\begin{enumerate}[nosep]
-  \item i named graph espliciti vengono fusi in un grafo di lavoro
-        (\emph{merging}, favorito dalla natura stessa di RDF);
-  \item \code{DeductiveClosure(OWLRL\_Semantics)} con
-        \code{rdfs\_closure=True} espande la chiusura OWL RL + RDFS ---
-        ovvero \emph{materializza} le conseguenze delle propriet\`a
-        inverse, simmetriche, equivalenti, delle gerarchie di classi e
-        propriet\`a e dei domain/range;
-  \item le regole SWRL vengono applicate sul grafo gi\`a espanso, e una
-        seconda passata di OWL RL stabilizza le eventuali conseguenze
-        combinate.
+Alcune di queste classi mettono bene in evidenza il funzionamento pratico di OWL 2:
+\begin{enumerate}
+  \item Soglie numeriche e tipi di dato: classi come \code{AcclaimedFilm}, \code{ProfitableFilm} e \code{BoxOfficeFlop} (dichiarate disgiunte tra loro) usano restrizioni su \code{xsd:decimal} e \code{xsd:integer}. Per gli anni (\code{releaseYear}, \code{birthYear}) \`e stato usato \code{xsd:integer} e per le date complete \code{xsd:string}, perch\'e i tipi \code{xsd:date} e \code{xsd:gYear} non fanno parte dei tipi supportati da HermiT e avrebbero bloccato il reasoner.
+  \item Combinazione di pi\`u fonti e propriet\`a inverse: nei dati grezzi ogni film punta al regista con \code{directedBy}. Per classificare un regista in \code{Auteur}, HermiT inverte la relazione ottenendo \code{directorOf} e controlla se almeno uno dei film diretti \`e stato classificato come \code{AcclaimedFilm}. Incrociando \code{Auteur} (dati TMDB) con \code{VeteranDirector} (anno di nascita da DBpedia) si ottiene poi \code{VeteranAuteur}.
+  \item Cardinalit\`a e \emph{Non-Unique Naming Assumption}: \code{MultiGenreFilm} richiede almeno 3 generi. In OWL per\`o due URI diversi come \code{ct:Action} e \code{ct:Crime} non sono considerati automaticamente distinti: senza dirlo esplicitamente, HermiT non potrebbe essere certo che i generi siano davvero tre. Per questo \`e stato aggiunto \code{owl:AllDifferent} sui 17 generi principali, lasciando fuori l'alias \code{ct:SciFi} (legato da \code{owl:sameAs} a \code{ct:ScienceFiction}) per non creare una contraddizione.
+  \item Dimostrazione della \emph{Open World Assumption} su \code{StandardLengthFilm}: questa classe \`e definita per complemento come \code{Film and (not EpicFilm)}. Sui 100 film del catalogo, 16 durano almeno 150 minuti e finiscono in \code{EpicFilm}. Altri 83 hanno una durata nota inferiore a 150 minuti (ad esempio \emph{Inception} dura 148 minuti): siccome \code{runtime} \`e dichiarata \code{FunctionalProperty} (un film ha una sola durata), HermiT deduce che non possono durare anche pi\`u di 150 minuti e li inserisce in \code{StandardLengthFilm}. Rimane fuori un solo film, \emph{Insecta} (\code{ct:TMDB1757324}), a cui manca il dato \code{runtime}: a differenza di un database SQL, per la OWA l'assenza del dato significa solo che la durata \`e sconosciuta, quindi HermiT non lo mette in nessuna delle due classi ($16 + 83 + 1 = 100$).
 \end{enumerate}
 
-Le nuove triple, filtrate a quelle che coinvolgono il namespace CineTrope
-(ed escludendo le tautologie \code{owl:sameAs} introdotte dalla chiusura),
-vengono scritte nel named graph \code{:Inferred}. La separazione
-\emph{dati espliciti / dati inferiti} in named graph diversi \`e essa
-stessa un'applicazione del pattern di provenienza: si pu\`o sempre
-distinguere ci\`o che \`e stato asserito da ci\`o che \`e stato dedotto.
+% ============================================================
+%  3. PROPRIETA' ED ESEMPI DI INFERENZA OWL
+% ============================================================
+\section{Propriet\`a ed esempi di applicazione delle regole OWL}
 
-\subsection{Risultati dell'inferenza}
+\subsection{Caratteristiche delle propriet\`a e scelte di modellazione}
 
-Sul dataset corrente (500 film, 3.929 persone, 3.514 tropi, 21 generi,
-161.843 triple totali) la chiusura produce \textbf{52.608 triple
-inferite}, ripartite come in tabella~\ref{tab:inference}.
+L'ontologia comprende 25 Object Properties e 21 Datatype Properties. Le relazioni di regia e recitazione (\code{directedBy} e \code{starring}) sono sottopropriet\`a di \code{hasContributor} e hanno come inverse \code{directorOf} e \code{actedIn} (sottopropriet\`a di \code{contributedTo}). Le relazioni di collaborazione o somiglianza (\code{coStarsWith}, \code{hasFrequentCollaborator}, \code{sameDirectorAs}, \code{relatedFilm}) sono dichiarate simmetriche, mentre \code{subGenreOf} e \code{sequelOf} sono transitive. Sono inoltre definite due \emph{property chain}: la catena \code{directedBy o directorOf} per inferire \code{sameDirectorAs} (film diretti dalla stessa persona) e \code{hasGenre o subGenreOf} per inferire \code{hasAncestorGenre} (collegamento ai generi pi\`u generali della gerarchia).
 
-\begin{table}[ht]
-\centering
-\caption{Ripartizione delle 52.608 triple inferite per predicato
-(build\_report.json).}
-\label{tab:inference}
-\small
-\begin{tabular}{@{}lr@{\hspace{1.4cm}}lr@{}}
-\toprule
-\textbf{Predicato} & \textbf{Triple} & \textbf{Predicato} & \textbf{Triple} \\
-\midrule
-\code{coStarsWith} & 20.807 & \code{directorOf} & 554 \\
-\code{rdf:type} & 10.519 & \code{subClassOf} & 110 \\
-\code{tropeUsedIn} & 7.727 & \code{hasFrequentCollaborator} & 92 \\
-\code{usesTrope} & 7.727 & \code{domain}/\code{range} & 54 / 49 \\
-\code{actedIn} & 4.875 & \code{equivalentClass} & 35 \\
- & & \code{subPropertyOf} & 30 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-La lettura della tabella \`e una lettura della teoria in azione:
-
+Durante la modellazione in Prot\'eg\'e sono stati affrontati due vincoli tipici di RDFS e OWL 2 DL:
 \begin{itemize}
-  \item \textbf{20.807 \code{coStarsWith}} inferite: l'ETL materializza una
-        sola direzione per ogni coppia di co-star; la simmetria dichiarata
-        in OWL produce l'altra direzione. \`E la dimostrazione pratica del
-        costrutto \code{owl:SymmetricProperty} visto a lezione;
-  \item \textbf{7.727 \code{tropeUsedIn} e 7.727 \code{usesTrope}}: la prima
-        \`e l'inverso di \code{hasTrope}, la seconda la conseguenza
-        dell'\code{owl:equivalentProperty}. Le 7.726 asserzioni
-        \code{hasTrope} importate da TMDB generano, senza alcuna duplicazione
-        manuale, il doppio del valore interrogabile;
-  \item \textbf{4.875 \code{actedIn} e 554 \code{directorOf}}: gli inversi
-        di \code{starring} e \code{directedBy};
-  \item \textbf{10.519 \code{rdf:type}}: propagazione lungo le gerarchie
-        (\code{Regista}/\code{Attore} $\rightarrow$ \code{Persona},
-        \code{Film} $\rightarrow$ \code{OperaAudiovisiva}) e classificazione
-        automatica tramite \code{rdfs:domain}/\code{rdfs:range};
-  \item \textbf{92 \code{hasFrequentCollaborator}}: conseguenze della regola
-        SWRL, non di assiomi OWL.
+  \item Evitare la contaminazione di dominio su \code{isoCode}: in RDFS e OWL \code{rdfs:domain} non funziona come un controllo di errore, ma fa inferire il tipo del soggetto. Sia \code{Paese} (\code{Country\_US}) sia \code{Lingua} (\code{Lang\_en}) hanno un codice ISO, ma sono classi disgiunte. Per non far inferire che gli Stati Uniti sono anche una lingua, \code{ct:isoCode} \`e stata lasciata senza dominio come superpropriet\`a comune di \code{countryIsoCode} (dominio \code{Paese}) e \code{languageIsoCode} (dominio \code{Lingua}).
+  \item Separazione tra \code{directSequelOf} e \code{sequelOf}: in OWL 2 DL una propriet\`a transitiva non pu\`o essere contemporaneamente funzionale, asimmetrica o irriflessiva (restrizione sui cosiddetti ruoli semplici). I vincoli \code{Functional}, \code{Asymmetric} e \code{Irreflexive} sono stati quindi messi sulla sottopropriet\`a \code{directSequelOf}, lasciando a \code{sequelOf} la sola transitivit\`a.
 \end{itemize}
 
-\subsection{Il motore SWRL custom}\label{sec:swrl}
+\subsection{Esempi pratici di inferenza OWL}
 
-Le regole SWRL sono dichiarate in
-\code{data/ontology/cinetrope-swrl.n3}, in serializzazione RDF del
-metamodello SWRL (\code{swrl:Imp}, \code{swrl:body}, \code{swrl:head}, con
-atomi \code{swrl:ClassAtom} e \code{swrl:IndividualPropertyAtom}). Il
-formato N3 \`e stato scelto perch\'e il parser Turtle di rdflib non
-supporta le variabili \code{?x} come termini RDF. La regola principale:
+Un primo esempio concreto riguarda \emph{Inception} (\code{ct:TMDB27205}) e il suo regista \code{ct:ChristopherNolan} (Figura~\ref{fig:owl-inf}). Nei dati di partenza risulta solo che \emph{Inception} \`e un \code{Film} diretto da Nolan, ha voto medio \code{8.373}, incasso di circa 839 milioni di dollari, durata \code{148} minuti e genere \code{ScienceFiction} (che \`e \code{subGenreOf SpeculativeFiction}), mentre da DBpedia risulta che Nolan ha \code{birthYear 1970} ed \`e \code{owl:sameAs dbr:Christopher\_Nolan}. All'avvio di HermiT, il reasoner ricava da solo che: (1) \emph{Inception} appartiene ad \code{AcclaimedFilm} e \code{Blockbuster}, e quindi anche alla loro intersezione \code{AcclaimedBlockbuster} e all'unione \code{NotableFilm}; (2) avendo durata funzionale pari a 148 minuti, appartiene a \code{StandardLengthFilm}; (3) grazie alla property chain sui generi, acquisisce \code{hasAncestorGenre SpeculativeFiction}; (4) invertendo \code{directedBy} in \code{directorOf}, Nolan risulta regista di un film acclamato e diventa \code{Auteur}; (5) essendo nato prima del 1975 diventa anche \code{VeteranDirector}, e quindi \code{VeteranAuteur} (propriet\`a che per \code{sameAs} passano anche a \code{dbr:Christopher\_Nolan}).
 
-\begin{lstlisting}[style=ttl, caption={La regola MindBenderRule in
-\code{cinetrope-swrl.n3} (metamodello SWRL in RDF).}]
-@prefix : <http://example.org/cinetrope#> .
-@prefix swrl: <http://www.w3.org/2003/11/swrl#> .
+Un secondo esempio riguarda la transitivit\`a sui sequel della saga \emph{Avengers}. Nei dati sono stati inseriti solo i collegamenti diretti \code{TMDB1003596} (\emph{Avengers: Doomsday}) \code{directSequelOf TMDB299534} (\emph{Endgame}) e \code{TMDB299534 directSequelOf TMDB299536} (\emph{Infinity War}). Tramite \code{subPropertyOf} entrambi diventano archi \code{sequelOf} e, per transitivit\`a, HermiT aggiunge automaticamente il collegamento tra il terzo e il primo film (\code{TMDB1003596 sequelOf TMDB299536}), oltre a tutti gli archi inversi \code{hasSequel}.
 
-:MindBenderRule a swrl:Imp ;
-    rdfs:label "Un film con narratore inaffidabile e finale a sorpresa
-                e' un MindBender"@it ;
-    swrl:body (
-        [ a swrl:ClassAtom ;
-          swrl:classPredicate :Film ;
-          swrl:argument1 ?f ]
-        [ a swrl:IndividualPropertyAtom ;
-          swrl:propertyPredicate :hasTrope ;
-          swrl:argument1 ?f ;
-          swrl:argument2 :UnreliableNarrator ]
-        [ a swrl:IndividualPropertyAtom ;
-          swrl:propertyPredicate :hasTrope ;
-          swrl:argument1 ?f ;
-          swrl:argument2 :TwistEnding ]
-    ) ;
-    swrl:head (
-        [ a swrl:ClassAtom ;
-          swrl:classPredicate :MindBender ;
-          swrl:argument1 ?f ]
-    ) .
-\end{lstlisting}
+\begin{figure}[!ht]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    font=\sffamily\scriptsize,
+    ind/.style={rectangle, rounded corners=3pt, draw=ctblue!90, fill=ctlightblue, semithick, minimum height=6.4mm, inner xsep=6pt, align=center},
+    dcls/.style={rectangle, rounded corners=2.5pt, draw=ctamber!90!black, fill=ctlightamber, double, double distance=0.8pt, minimum height=5.0mm, inner xsep=5pt, align=center},
+    ext/.style={ellipse, draw=ctgreen!85!black, fill=ctlightgreen, semithick, minimum height=5.4mm, inner xsep=4pt, align=center},
+    expl/.style={-{Stealth[length=1.8mm,width=1.3mm]}, draw=ctslate!90, semithick},
+    infr/.style={-{Stealth[length=1.8mm,width=1.3mm]}, draw=ctamber!95!black, dashed, semithick},
+    infp/.style={-{Stealth[length=1.8mm,width=1.3mm]}, draw=ctpurple!90, dashed, semithick}
+  ]
+    % Fascia alta: classi definite inferite
+    \node[dcls] (std) at (1.0, 2.75) {StandardLengthFilm};
+    \node[dcls] (accl) at (3.65, 2.75) {AcclaimedFilm};
+    \node[dcls] (block) at (6.0, 2.75) {Blockbuster};
+    \node[dcls] (ab) at (4.8, 3.75) {AcclaimedBlockbuster};
 
-Il file parallelo \code{cinetrope-rules.swrl} riporta la stessa regola in
-sintassi leggibile, corrispondente a quella vista a lezione:
+    \node[dcls] (auteur) at (9.1, 2.75) {Auteur};
+    \node[dcls] (vet) at (11.65, 2.75) {VeteranDirector};
+    \node[dcls] (va) at (10.4, 3.75) {VeteranAuteur};
 
-\begin{lstlisting}[style=txt, caption={La stessa regola in sintassi
-SWRL leggibile.}]
-Film(?f) ^ hasTrope(?f, :UnreliableNarrator)
-       ^ hasTrope(?f, :TwistEnding)
-  -> MindBender(?f)
+    % Fascia centrale: individui ABox con dati chiave integrati
+    \node[ind] (inc) at (3.65, 1.25) {\code{ct:TMDB27205} (\emph{Inception})\\{\tiny Film $\cdot$ voto 8.37 $\cdot$ incasso 839M $\cdot$ durata 148 min}};
+    \node[ind] (nolan) at (10.35, 1.25) {\code{ct:ChristopherNolan}\\{\tiny Regista $\cdot$ \code{birthYear} 1970 (DBpedia)}};
+    \node[ext] (dbr) at (15.4, 1.25) {\code{dbr:Christopher\_Nolan}\\{\tiny (DBpedia)}};
 
-Persona(?p1) ^ Persona(?p2)
-       ^ collaboratedWith(?p1, ?p2)
-       ^ frequentCollaboration(?p1, ?p2)
-  -> hasFrequentCollaborator(?p1, ?p2)
-\end{lstlisting}
+    % Fascia bassa: gerarchia generi (ben separata da directorOf)
+    \node[ind, minimum height=5.0mm] (scifi) at (2.15, -0.35) {\code{ct:ScienceFiction}};
+    \node[ind, minimum height=5.0mm] (spec) at (6.9, -0.35) {\code{ct:SpeculativeFiction}};
 
-Il motore (\code{cinetrope/swrl.py}) implementa un \textbf{forward
-chaining} fino al punto fisso (massimo 20 iterazioni): per ogni regola,
-gli atomi del corpo vengono \emph{abbinati} al grafo con un algoritmo di
-unificazione (\code{\_match\_atom}) che propaga i binding delle variabili
-da un atomo al successivo; ogni binding completo istanzia la testa e
-aggiunge le triple mancanti. Il corpo della seconda regola mostra la
-collaborazione fra teoria e pratica del corso: \code{collaboratedWith} \`e
-materiale derivato dall'ETL, \code{frequentCollaboration} \`e asserita
-dall'aggregazione SPARQL del listato~\ref{lst:frequent}, e la regola
-\emph{collega} i due mondi producendo \code{hasFrequentCollaborator}.
-L'esecuzione corrente produce 92 inferenze.
+    % Relazioni esplicite (continue)
+    \draw[expl, bend left=10] (inc.east) to node[above, font=\ttfamily\tiny] {directedBy} (nolan.west);
+    \draw[expl] (dbr.west) -- node[above, font=\ttfamily\tiny] {owl:sameAs} (nolan.east);
+    \draw[expl] (inc.south west) -- node[left, font=\ttfamily\tiny] {hasGenre} (scifi.north);
+    \draw[expl] (scifi.east) -- node[below, font=\ttfamily\tiny] {subGenreOf} (spec.west);
 
-Un limite dichiarato del motore: il supporto si ferma agli atomi di classe
-(\code{ClassAtom}) e di propriet\`a (\code{IndividualPropertyAtom}) --- non
-\`e un implementazione completa di SWRL (niente built-in, niente atomi
-\code{SameAs}/\code{DifferentFrom}). La scelta \`e coerente con l'uso
-didattico: poche regole, semanticamente trasparenti, verificate dai test.
+    % Proprieta' inferite (viola tratteggiato)
+    \draw[infp, bend left=10] (nolan.west) to node[below, font=\ttfamily\tiny, text=ctpurple!95!black] {directorOf (inversa)} (inc.east);
+    \draw[infp] (inc.south east) -- node[above, sloped, pos=0.46, font=\ttfamily\tiny, text=ctpurple!95!black] {hasAncestorGenre (chain)} (spec.north west);
 
-% ============================================================
-\section{SPARQL al lavoro: raccomandazioni e spiegazioni}\label{sec:sparql}
-% ============================================================
+    % Classi definite inferite (ambra tratteggiato)
+    \draw[infr] (inc.north west) -- (std.south);
+    \draw[infr] (inc.north) -- node[left, font=\ttfamily\tiny] {type} (accl.south);
+    \draw[infr] (inc.north east) -- (block.south);
+    \draw[infr] (accl.north) -- (ab.south west);
+    \draw[infr] (block.north) -- (ab.south east);
 
-Le tredici query del progetto sono in \code{data/queries/}, commentate.
-Questa sezione analizza le due pi\`u importanti e i pattern ricorrenti.
-
-\subsection{La query di raccomandazione}
-
-La query \code{03\_recommendations.rq} calcola il punteggio combinato. Il
-problema ingegneristico --- evitare prodotti cartesiani fra le quattro
-dimensioni --- \`e risolto con quattro sottoquery \code{OPTIONAL} aggregate
-e unite sul film:
-
-\begin{lstlisting}[style=sparql, caption={Struttura della query di
-raccomandazione (semplificata).}]
-PREFIX : <http://example.org/cinetrope#>
-
-SELECT ?film ?title ?year
-       (COALESCE(?sharedTropes, 0) AS ?sharedTropes)
-       ... (COALESCE ... per registi, attori, generi) ...
-       (COALESCE(?sharedTropes,0) * {{TROPE_WEIGHT}}
-        + COALESCE(?sharedDirectors,0) * {{DIRECTOR_WEIGHT}}
-        + COALESCE(?sharedActors,0) * {{ACTOR_WEIGHT}}
-        + COALESCE(?sharedGenres,0) * {{GENRE_WEIGHT}} AS ?score)
-WHERE {
-  ?film a :Film ; rdfs:label ?title .
-  FILTER (?film != <{{SEED}}>)
-  OPTIONAL { ?film :releaseYear ?year }
-
-  OPTIONAL {
-    SELECT ?film (COUNT(DISTINCT ?trope) AS ?sharedTropes) WHERE {
-      <{{SEED}}> :hasTrope ?trope .
-      ?film :hasTrope ?trope .
-      FILTER (?film != <{{SEED}}>)
-    } GROUP BY ?film
+    \draw[infr] (nolan.north west) -- node[left, font=\ttfamily\tiny] {type} (auteur.south);
+    \draw[infr] (nolan.north east) -- (vet.south);
+    \draw[infr] (auteur.north) -- (va.south west);
+    \draw[infr] (vet.north) -- (va.south east);
+  \end{tikzpicture}%
   }
-  ... tre OPTIONAL analoghi per directedBy, starring, hasGenre ...
-}
-ORDER BY DESC(?score) DESC(?sharedTropes) ?title
-LIMIT {{LIMIT}}
+  \caption{Esempio di inferenze OWL su \emph{Inception} e \emph{Christopher Nolan}: frecce continue per i fatti espliciti (TMDB e DBpedia), tratteggiate viola per propriet\`a inverse/chain e ambra per le classi definite dedotte da HermiT.}
+  \label{fig:owl-inf}
+\end{figure}
+
+% ============================================================
+%  4. REGOLE SWRL ED ESEMPI APPLICATIVI
+% ============================================================
+\section{Regole SWRL ed esempi applicativi}
+
+Anche se OWL 2 DL \`e molto espressivo, le sue definizioni di classe seguono una struttura ad albero e non riescono a imporre che due percorsi diversi si richiudano sugli stessi individui formando un ciclo. Inoltre una property chain non pu\`o escludere i collegamenti riflessivi di un individuo con se stesso. Per coprire questi casi sono state inserite in Prot\'eg\'e (tramite SWRLTab) 6 regole SWRL \emph{DL-safe}, cio\`e regole in cui tutte le variabili della conclusione compaiono anche nella premessa, cos\`i HermiT le applica solo agli individui nominati presenti nell'ontologia mantenendo la decidibilit\`a (Snippet~\ref{lst:swrl}). Non sono stati usati operatori aritmetici \code{swrlb} perch\'e HermiT non li supporta, gestendo tutte le soglie numeriche tramite le classi definite OWL.
+
+\begin{lstlisting}[style=swrl,caption={Le 6 regole SWRL definite nella SWRLTab di Prot\'eg\'e ed esportate in \code{core.ttl}.},label={lst:swrl}]
+# 1. SelfDirectedRoleRule (7 persone inferite)
+Film(?f) ^ directedBy(?f, ?p) ^ starring(?f, ?p) -> AutoreInterprete(?p)
+
+# 2. FrequentCollaboratorRule (28 coppie regista-attore = 56 archi simmetrici)
+Film(?f1) ^ Film(?f2) ^ differentFrom(?f1, ?f2) ^ directedBy(?f1, ?d) ^ directedBy(?f2, ?d)
+          ^ starring(?f1, ?a) ^ starring(?f2, ?a) -> hasFrequentCollaborator(?d, ?a)
+
+# 3. SequelDirectorRule (3 registi inferiti)
+Film(?f1) ^ Film(?f2) ^ sequelOf(?f2, ?f1) ^ directedBy(?f1, ?d) ^ directedBy(?f2, ?d) -> SequelDirector(?d)
+
+# 4. VersatileAuteurRule (6 registi inferiti)
+Regista(?d) ^ directorOf(?d, ?f1) ^ AcclaimedFilm(?f1) ^ hasGenre(?f1, ?g1) ^ directorOf(?d, ?f2)
+            ^ hasGenre(?f2, ?g2) ^ differentFrom(?f1, ?f2) ^ differentFrom(?g1, ?g2) -> VersatileAuteur(?d)
+
+# 5. SharedCollectionRule (4 coppie di film = 8 archi simmetrici, senza self-loop)
+Film(?f1) ^ Film(?f2) ^ differentFrom(?f1, ?f2)
+          ^ partOfCollection(?f1, ?c) ^ partOfCollection(?f2, ?c) -> sameCollectionAs(?f1, ?f2)
+
+# 6. EnsembleAwardRule (29 film inferiti a partire da tre classi definite OWL)
+Film(?f) ^ EnsembleFilm(?f) ^ AcclaimedFilm(?f) ^ ProfitableFilm(?f) -> PremioFilm(?f)
 \end{lstlisting}
 
-Ogni sottoquery conta le entit\`a condivise con il film seme; la
-\code{COALESCE} gestisce i film senza sovrapposizioni (il valore
-\code{UNBOUND} \`e il comportamento previsto di \code{OPTIONAL}, non un
-errore). I \emph{pesi} sono parametri del template, passati
-dall'applicazione in base al preset scelto dall'utente
-(tabella~\ref{tab:weights}). Grazie al layer applicativo, il punteggio
-resta \emph{trasparente e motivabile}: la spiegazione riporta i conteggi
-grezzi per dimensione accanto al punteggio.
+Alcuni esempi dell'utilizzo di queste regole e di come lavorano insieme a OWL (Figura~\ref{fig:swrl}):
+\begin{enumerate}
+  \item Differenza tra \code{RegistaAttore} e \code{AutoreInterprete}: in OWL la classe \code{RegistaAttore} (\code{Regista and Attore}) include chiunque abbia diretto un film A e recitato in un film B, anche diversi tra loro. La regola \code{SelfDirectedRoleRule} usa invece la stessa variabile \code{?f} sia in \code{directedBy(?f, ?p)} sia in \code{starring(?f, ?p)}, trovando le 7 persone che hanno diretto e interpretato lo stesso identico film, come \code{ct:ZachCregger} in \emph{Resident Evil} o \code{ct:PierreCoffin} in \emph{Minions \& Monsters}.
+  \item Collaboratori abituali con \code{FrequentCollaboratorRule}: sia \emph{Inception} (\code{TMDB27205}) sia \emph{Il cavaliere oscuro} (\code{TMDB155}) sono diretti da \code{ChristopherNolan} e vedono nel cast \code{CillianMurphy}. Siccome i due film sono dichiarati distinti in un assioma \code{owl:AllDifferent} (limitato ai 13 film che condividono registi o saghe, in modo da non rallentare HermiT con migliaia di disuguaglianze inutili), i quattro nodi formano un ciclo a diamante che fa scattare la regola e genera \code{hasFrequentCollaborator(ChristopherNolan, CillianMurphy)}, subito reso bidirezionale dall'assioma OWL \code{SymmetricProperty}.
+  \item Interazione tra OWL e SWRL: \code{SequelDirectorRule} sfrutta la propriet\`a \code{sequelOf} calcolata per transitivit\`a da OWL e individua i registi che hanno diretto pi\`u capitoli di una saga (come i fratelli Russo e Takashi Yamazaki), mentre \code{VersatileAuteurRule} ed \code{EnsembleAwardRule} riusano nella premessa la classe \code{AcclaimedFilm} dedotta da HermiT. Infine, \code{SharedCollectionRule} usa \code{differentFrom(?f1, ?f2)} per collegare due film della stessa saga evitando i cappietti banali \code{sameCollectionAs(f, f)} che verrebbero creati da una semplice property chain \code{partOfCollection o hasPart}.
+\end{enumerate}
 
-\begin{table}[ht]
-\centering
-\caption{Preset di priorit\`a e pesi associati.}
-\label{tab:weights}
-\small
-\begin{tabular}{@{}lrrrr@{}}
-\toprule
-\textbf{Preset} & \textbf{Tropi} & \textbf{Regia} & \textbf{Cast} & \textbf{Generi} \\
-\midrule
-bilanciata & 3 & 2 & 2 & 5 \\
-priorit\`a cast & 3 & 2 & 6 & 3 \\
-priorit\`a regia & 3 & 6 & 2 & 3 \\
-priorit\`a tropi & 6 & 2 & 2 & 3 \\
-priorit\`a generi & 3 & 2 & 2 & 8 \\
-\bottomrule
-\end{tabular}
-\end{table}
+\begin{figure}[!ht]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    font=\sffamily\scriptsize,
+    pnode/.style={rectangle, rounded corners=2.5pt, draw=ctblue!85, fill=ctlightblue, semithick, minimum height=5.2mm, inner xsep=4.5pt, align=center},
+    fnode/.style={rectangle, rounded corners=2.5pt, draw=ctslate!85, fill=white, semithick, minimum height=5.2mm, inner xsep=4.5pt, align=center},
+    tnode/.style={rectangle, rounded corners=2.5pt, draw=ctpurple!85, fill=ctlightpurple, semithick, minimum height=5.0mm, inner xsep=4.5pt, align=center},
+    panel/.style={rectangle, rounded corners=4pt, draw=black!15, fill=ctlightslate!45, inner sep=6pt},
+    arr/.style={-{Stealth[length=1.8mm,width=1.3mm]}, draw=ctslate!90, semithick},
+    swrla/.style={-{Stealth[length=1.9mm,width=1.4mm]}, draw=ctpurple!90, dashed, thick},
+    neq/.style={{Bar[width=1.8mm]}-{Bar[width=1.8mm]}, draw=ctred!80, densely dotted, semithick}
+  ]
+    % Pannello (a)
+    \node[font=\sffamily\scriptsize, text=ctblue!90!black] (ta) at (2.1, 2.75) {(a) OWL: struttura ad albero};
+    \node[pnode] (op) at (2.1, 1.95) {?p (RegistaAttore)};
+    \node[fnode] (of1) at (0.85, 0.7) {?f1 (Film A)};
+    \node[fnode] (of2) at (3.35, 0.7) {?f2 (Film B)};
+    \node[font=\sffamily\tiny, text=ctslate] (na) at (2.1, 0.05) {?f1 e ?f2 possono essere diversi};
+    \draw[arr] (op) -- node[left, pos=0.45, font=\ttfamily\tiny] {directorOf} (of1);
+    \draw[arr] (op) -- node[right, pos=0.45, font=\ttfamily\tiny] {actedIn} (of2);
 
-\subsection{Il grafo di spiegazione con CONSTRUCT}
+    % Pannello (b)
+    \node[font=\sffamily\scriptsize, text=ctpurple!90!black] (tb) at (7.15, 2.75) {(b) SWRL: ciclo sullo stesso film};
+    \node[fnode] (sf) at (5.75, 1.45) {Resident Evil\\{\tiny (?f)}};
+    \node[pnode] (sp) at (8.55, 1.45) {ct:ZachCregger\\{\tiny (?p)}};
+    \node[tnode] (sai) at (8.55, 0.25) {AutoreInterprete};
+    \draw[arr, bend left=20] (sf) to node[above, font=\ttfamily\tiny] {directedBy} (sp);
+    \draw[arr, bend right=20] (sf) to node[below, font=\ttfamily\tiny] {starring} (sp);
+    \draw[swrla] (sp) -- node[right, font=\ttfamily\tiny, text=ctpurple] {type} (sai);
 
-La query \code{04\_explanation\_construct.rq} \`e il cuore della
-spiegabilit\`a: produce un grafo RDF che \emph{racconta} la
-raccomandazione. Il template \code{CONSTRUCT} emette la tripla
-\code{:recommends}, la propriet\`a di condivisione opportuna
-(\code{:sharesTropeWith}, \code{:sharesDirectorWith},
-\code{:sharesActorWith}, \code{:sharesGenreWith}), i collegamenti alle
-entit\`a condivise con le rispettive etichette e la provenienza tramite
-\code{:assertedIn ?source}; il pattern \code{WHERE} \`e un \code{UNION}
-di quattro rami, uno per dimensione, ciascuno dei quali interroga il
-named graph della fonte:
+    % Pannello (c)
+    \node[font=\sffamily\scriptsize, text=ctpurple!90!black] (tc) at (13.3, 2.75) {(c) SWRL: ciclo a diamante};
+    \node[fnode] (df1) at (11.35, 2.0) {ct:TMDB27205\\{\tiny (\emph{Inception})}};
+    \node[fnode] (df2) at (11.35, 0.45) {ct:TMDB155\\{\tiny (\emph{Il cavaliere oscuro})}};
+    \node[pnode] (dd) at (15.1, 2.0) {ct:ChristopherNolan};
+    \node[pnode] (da) at (15.1, 0.45) {ct:CillianMurphy};
 
-\begin{lstlisting}[style=sparql, caption={Un ramo della query di
-spiegazione (tropi condivisi con provenienza).}]
-CONSTRUCT {
-  <{{SEED}}> :recommends <{{REC}}> .
-  <{{SEED}}> ?sharePredicate <{{REC}}> .
-  <{{REC}}> :recommendedBecause ?trope .
-  <{{SEED}}> :hasTrope ?trope .
-  <{{REC}}> :hasTrope ?trope .
-  <{{REC}}> :assertedIn ?source .
-}
-WHERE {
-  {
-    GRAPH ?source { <{{REC}}> :hasTrope ?trope }
-    BIND (:sharesTropeWith AS ?sharePredicate)
-    ?trope rdfs:label ?tropeLabel .
-    ?source rdfs:label ?sourceLabel .
-    FILTER (?source IN (:Wikidata, :DBpedia, :TMDB,
-                        :TvTropes, :LocalAnalysis))
+    \draw[neq] (df1) -- node[left, font=\ttfamily\tiny, text=ctred!85!black] {differentFrom} (df2);
+    \draw[arr] (df1) -- node[above, font=\ttfamily\tiny] {directedBy} (dd);
+    \draw[arr] (df2.north east) -- node[above, sloped, pos=0.72, font=\ttfamily\tiny] {directedBy} (dd.south west);
+    \draw[arr] (df1.south east) -- node[below, sloped, pos=0.72, font=\ttfamily\tiny] {starring} (da.north west);
+    \draw[arr] (df2) -- node[below, font=\ttfamily\tiny] {starring} (da);
+    \draw[swrla] (dd) -- node[right, align=left, font=\ttfamily\tiny, text=ctpurple] {hasFrequent-\\Collaborator} (da);
+
+    \begin{scope}[on background layer]
+      \node[panel, fit=(ta)(of1)(of2)(na)] {};
+      \node[panel, fit=(tb)(sf)(sp)(sai)] {};
+      \node[panel, fit=(tc)(df1)(df2)(dd)(da), inner xsep=14pt] {};
+    \end{scope}
+  \end{tikzpicture}%
   }
-  UNION { ... ramo regista ... }
-  UNION { ... ramo cast ... }
-  UNION { ... ramo generi ... }
-}
-\end{lstlisting}
+  \caption{Confronto tra una definizione ad albero in OWL (a) e due pattern ciclici espressi con regole SWRL (b, c).}
+  \label{fig:swrl}
+\end{figure}
 
-Il risultato \`e un piccolo grafo (film seme $\rightarrow$ raccomandazione
-$\rightarrow$ tropi/registi/attori/generi condivisi $\rightarrow$ fonti)
-che il backend serializza in JSON e l'interfaccia disegna con vis.js.
-Ogni \emph{perch\'e} della raccomandazione \`e un arco ispezionabile,
-con la fonte a un clic. Si noti l'uso di \code{BIND} per selezionare la
-propriet\`a di condivisione in funzione del ramo \code{UNION}: una
-tecnica che tiene la query dichiarativa pura.
+% ============================================================
+%  5. NAMED GRAPH, SPARQL E APPLICAZIONE WEB
+% ============================================================
+\section{Named Graph, query SPARQL e applicazione web}
 
-\subsection{Le altre query e i pattern ricorrenti}
+Per usare l'ontologia nell'applicazione senza dover rilanciare Prot\'eg\'e a ogni richiesta, uno script di pipeline in Python (\code{scripts/pipeline.py}) valida la TBox di \code{core.ttl} e costruisce il dataset \code{data/generated/store.trig} usando \code{rdflib}. Le triple vengono separate in cinque Named Graph istanze di \code{ct:Fonte}: \code{ct:Ontology} (schema e regole), \code{ct:TMDB} (catalogo film, cast e tropi), \code{ct:DBpedia} (date di nascita dei registi), \code{ct:Wikidata} (premi Oscar) e \code{ct:Inferred}, che raccoglie le triple dedotte tramite \code{owlrl} e un motore Python (\code{cinetrope/swrl.py}) che legge ed esegue le 6 regole SWRL direttamente da \code{core.ttl}. Sullo store sono definite 15 Competency Questions SPARQL (\code{SELECT}, \code{CONSTRUCT}, \code{ASK} e \code{DESCRIBE}) che interrogano classi definite, property chain, collaboratori ricorrenti e provenienza tramite \code{GRAPH ?source \{...\}}.
 
-Le restanti query coprono i pattern del corso:
+L'applicazione web \`e composta da un backend REST in FastAPI e da un'interfaccia in Next.js, React e \code{vis-network}. Nella pagina di ricerca si possono filtrare i film per classi inferite come \code{AcclaimedBlockbuster} o \code{MultiGenreFilm} ed eseguire in diretta le 15 Competency Questions. Quando si apre la scheda di un film, il sistema calcola i cinque titoli pi\`u affini sommando un punteggio sui collegamenti condivisi (5 punti per ogni genere in comune, 3 per ogni tropo, 2 per il regista e 2 per ogni attore, con possibilit\`a di cambiare i pesi tramite preset). Cliccando su un film consigliato, il backend esegue una query SPARQL \code{CONSTRUCT} (\code{04\_explanation\_construct.rq}) che estrae un sottografo RDF con gli elementi in comune, i legami dedotti via OWL/SWRL e i Named Graph di provenienza (\code{:assertedIn}), disegnandolo nel browser come mostrato in Figura~\ref{fig:explain}.
 
-\begin{itemize}
-  \item \code{02\_shared\_tropes.rq} e \code{10\_cq\_shared\_two\_tropes.rq}:
-        classificazione per sovrapposizione con \code{COUNT(DISTINCT)},
-        \code{GROUP BY}, \code{ORDER BY DESC} e \code{HAVING (COUNT >= 2)}
-        --- esattamente la forma suggerita nel testo di progetto;
-  \item \code{11\_cq\_director\_trope.rq}: percorso semantico attraverso due
-        relazioni (\code{directedBy} $\wedge$ \code{hasTrope}), verifica
-        cq2;
-  \item \code{12\_cq\_co\_stars.rq}: sfrutta direttamente
-        \code{coStarsWith}; essendo la relazione completa (esplicita +
-        inferita) nel grafo, la query non deve espandere la simmetria;
-  \item \code{09\_genre\_hierarchy.rq}: gerarchia dei generi via
-        \code{subGenreOf};
-  \item \code{08\_source\_stats.rq}: statistiche per named graph con
-        \code{GRAPH ?g}, per rendere verificabile il contributo di ogni
-        fonte (cq8);
-  \item \code{06\_mindbender.rq} e \code{07\_frequent\_collaborators.rq}:
-        interroga classi e propriet\`a che \emph{esistono solo} nel grafo
-        \code{:Inferred} --- uso effettivo dell'inferenza, non dei soli
-        dati espliciti.
-\end{itemize}
+\begin{figure}[!ht]
+  \centering
+  \resizebox{0.92\textwidth}{!}{%
+  \begin{tikzpicture}[
+    font=\sffamily\scriptsize,
+    film/.style={rectangle, rounded corners=3pt, draw=ctblue!90, fill=ctlightblue, semithick, minimum height=5.8mm, inner xsep=5.5pt, align=center},
+    mid/.style={rectangle, rounded corners=2.5pt, draw=ctslate!85, fill=white, semithick, minimum height=4.8mm, inner xsep=5pt, align=center},
+    src/.style={cylinder, shape border rotate=90, aspect=0.22, draw=ctgreen!85!black, fill=ctlightgreen, semithick, minimum height=5.0mm, minimum width=15mm, align=center, font=\sffamily\tiny},
+    recarr/.style={-{Stealth[length=1.9mm,width=1.4mm]}, draw=ctblue!90, semithick},
+    evid/.style={-{Stealth[length=1.7mm,width=1.2mm]}, draw=ctslate!85, semithick},
+    infa/.style={-{Stealth[length=1.8mm,width=1.3mm]}, draw=ctpurple!90, dashed, semithick},
+    prov/.style={-{Stealth[length=1.5mm,width=1.1mm]}, draw=ctgreen!80!black, densely dotted, semithick}
+  ]
+    \node[film] (s) at (0.9, 1.25) {\code{ct:TMDB27205}\\{\tiny \emph{Inception}}};
+    \node[film] (r) at (12.4, 1.25) {\code{ct:TMDB155}\\{\tiny \emph{Il cavaliere oscuro}}};
 
-\subsection{Federazione SERVICE in ETL}
+    \node[mid] (dir) at (6.65, 2.3) {\code{ct:ChristopherNolan} {\tiny(Regista, VeteranAuteur $\cdot$ \color{ctgreen!80!black}DBpedia)}};
+    \node[mid] (act) at (6.65, 1.25) {\code{ct:CillianMurphy} {\tiny(Attore)}};
+    \node[mid] (gen) at (6.65, 0.2) {\code{ct:Action}, \code{ct:Crime} {\tiny(Genere)}};
 
-La federazione \`e confinata nell'ETL, come raccomandato dal testo di
-progetto. La query \code{enrich\_birthdates\_service.rq} interroga
-l'endpoint DBpedia per le date di nascita dei registi:
+    \node[src] (gtmdb) at (4.8, -0.85) {\code{ct:TMDB}\\{\tiny fatti condivisi}};
+    \node[src] (ginf) at (8.5, -0.85) {\code{ct:Inferred}\\{\tiny OWL / SWRL}};
 
-\begin{lstlisting}[style=sparql, caption={Arricchimento federato:
-estrazione delle date di nascita da DBpedia.}]
-PREFIX dbo: <http://dbpedia.org/ontology/>
-PREFIX dbr: <http://dbpedia.org/resource/>
-PREFIX : <http://example.org/cinetrope#>
+    \draw[recarr] (s.north) .. controls (3.0, 3.8) and (10.3, 3.8) .. node[above, font=\ttfamily\tiny, text=ctblue!95!black] {:recommends, :sharesDirectorWith, :sharesActorWith, :sharesGenreWith} (r.north);
+    \draw[infa] (s.north east) .. controls (3.6, 3.15) and (9.7, 3.15) .. node[above, font=\ttfamily\tiny, text=ctpurple] {:sameDirectorAs (property chain OWL)} (r.north west);
 
-SELECT ?person ?birthDate WHERE {
-  ?person a :Regista .
-  SERVICE <https://dbpedia.org/sparql> {
-    ?dbpediaPerson dbo:birthDate ?birthDate .
-    ?person owl:sameAs ?dbpediaPerson .
+    \draw[evid] (s.east) -- node[above, sloped, font=\ttfamily\tiny] {directedBy} (dir.west);
+    \draw[evid] (r.west) -- node[above, sloped, font=\ttfamily\tiny] {directedBy} (dir.east);
+    \draw[evid] (s.east) -- node[above, pos=0.45, font=\ttfamily\tiny] {starring} (act.west);
+    \draw[evid] (r.west) -- node[above, pos=0.45, font=\ttfamily\tiny] {starring} (act.east);
+    \draw[evid] (s.south east) -- node[below, sloped, font=\ttfamily\tiny] {hasGenre} (gen.west);
+    \draw[evid] (r.south west) -- node[below, sloped, font=\ttfamily\tiny] {hasGenre} (gen.east);
+    \draw[infa] (dir) -- node[right, font=\ttfamily\tiny, text=ctpurple] {:hasFrequentCollaborator (SWRL)} (act);
+
+    \draw[prov] (gen.south west) -- node[left, pos=0.5, font=\ttfamily\tiny, text=ctgreen!80!black] {:assertedIn} (gtmdb.north);
+    \draw[prov] (gen.south east) -- node[right, pos=0.5, font=\ttfamily\tiny, text=ctpurple] {:assertedIn} (ginf.north);
+  \end{tikzpicture}%
   }
-}
-\end{lstlisting}
+  \caption{Sottografo di spiegazione costruito con \code{CONSTRUCT} tra \emph{Inception} e \emph{Il cavaliere oscuro}, con provenienza sui Named Graph.}
+  \label{fig:explain}
+\end{figure}
 
-Il risultato \`e salvato in \code{data/raw/dbpedia\_birthdates.json} e
-ricaricato nel named graph \code{:DBpedia} al build successivo: la demo
-usa solo il dato locale, rendendo il sistema riproducibile e immune
-dall'indisponibilit\`a degli endpoint pubblici.
-
-% ============================================================
-\section{Applicazione web, API e CLI}\label{sec:web}
-% ============================================================
-
-\subsection{Stack applicativo}
-
-Il back-end \`e un'applicazione FastAPI che espone solo JSON; il sito \`e in Next.js
-(React, TypeScript) e usa vis-network per il grafo interattivo della spiegazione.
-Al primo avvio il back-end costruisce automaticamente lo store se
-\code{data/generated/store.trig} non esiste (ETL + reasoner + validazione
-+ scrittura del report). Le rotte principali sono in
-tabella~\ref{tab:rotte}.
-
-\begin{table}[ht]
-\centering
-\caption{Rotte della web app.}
-\label{tab:rotte}
-\footnotesize
-\begin{tabular}{@{}lp{10.2cm}@{}}
-\toprule
-\textbf{Rotta} & \textbf{Descrizione} \\
-\midrule
-\multicolumn{2}{@{}p{14cm}@{}}{Pagine del sito (Next.js, porta 3000): \code{/} (home), \code{/film/\{id\}} (cinque raccomandazioni con
-preset di priorit\`a), \code{/explain/\{seed\}/\{rec\}} (connessioni e grafo vis-network),
-\code{/search}, \code{/queries}, \code{/sources}. Rotte JSON del back-end (porta 8000):} \\\midrule
-\code{/api/home} & hero, rail tematici e statistiche \\
-\code{/api/film/\{id\}} & scheda film e Top 5 con preset (\code{?priority=}) \\
-\code{/api/search}, \code{/api/suggest} & ricerca con filtri e autosuggest \\
-\code{/api/relation/\{a\}/\{b\}} & legami derivati (property chain, SWRL) \\
-\code{/api/queries}, \code{/api/queries/\{cq\}} & competency questions: elenco ed esecuzione singola \\
-\code{/api/sources} & named graph e triple per fonte \\
-\code{/health} & stato sintetico del servizio \\
-\code{/api/films} & catalogo in JSON \\
-\code{/api/recommendations/\{seed\}} & raccomandazioni in JSON \\
-\code{/api/explanation/\{seed\}/\{rec\}} & grafo di spiegazione in JSON \\
-\code{/api/provenance/\{film\}/\{trope\}} & provenienza di un'asserzione \\
-\code{/api/competency-questions} & tutte le CQ in JSON \\
-\code{/api/stats} & statistiche del knowledge graph \\
-\code{/docs} & documentazione OpenAPI generata \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{CLI e test}
-
-La CLI (\code{python -m cinetrope ...}) espone \code{list},
-\code{recommend}, \code{explain}, \code{cq}, \code{stats} e l'opzione
-\code{--rebuild}, utile per rigenerare lo store dal terminale. La suite
-\code{pytest} copre: costruzione del catalogo e dei named graph,
-regole SWRL, raccomandazioni (inclusi i preset), grafo di spiegazione,
-provenienza, controlli di validazione, competency questions,
-arricchimento DBpedia e rotte web --- il che rende la pipeline verificabile
-a ogni modifica dell'ontologia o delle query.
-
-% ============================================================
-\section{Valutazione e limiti}\label{sec:valutazione}
-% ============================================================
-
-\subsection{Risultati raggiunti}
-
-Il sistema soddisfa tutti gli obiettivi della Sezione~1: il dataset
-materializzato conta 500 film, 1 serie TV, 3.929 persone, 3.514
-tropi/keyword e 21 generi, per 161.843 triple in otto grafi; il
-ragionamento produce 52.608 inferenze; i cinque controlli di validazione
-sono tutti a zero violazioni; le nove CQ sono eseguibili e la demo web
-funziona offline. La tabella~\ref{tab:risultati} riassume gli indicatori
-del report di build.
-
-\begin{table}[ht]
-\centering
-\caption{Indicatori sintetici del build corrente.}
-\label{tab:risultati}
-\small
-\begin{tabular}{@{}lr@{}}
-\toprule
-\textbf{Indicatore} & \textbf{Valore} \\
-\midrule
-Film / Serie TV & 500 / 1 \\
-Persone / Tropi / Generi & 3.929 / 3.514 / 21 \\
-Triple totali (named graph) & 161.843 \\
-Triple inferite (\code{:Inferred}) & 52.608 \\
-Inferenze SWRL (\code{hasFrequentCollaborator}) & 92 \\
-Coppie di co-star inferite (simmetria) & 20.807 \\
-\code{MindBender} inferiti & 0 \\
-Violazioni di validazione & 0 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{Limiti e scelte consapevoli}
-
-La valutazione onesta richiede di dichiarare i limiti, alcuni dei quali
-sono \emph{scelte} consapevoli, altri \emph{vincoli} da lavoro futuro:
-
-\begin{itemize}
-  \item \textbf{tropi = keyword TMDB}: tutte le keyword importate sono
-        trattate come tropi condivisibili per massimizzare la copertura del
-        recommender. Questo aumenta il richiamo ma abbassa la precisione
-        semantica: \emph{dreams} o \emph{revenge} sono descrittori pi\`u
-        deboli dei tropi narrativi canonici di TV Tropes. La classe
-        \code{ElementoDescrittivo} \`e pronta per una curation futura;
-  \item \textbf{MindBenderRule non innesca nel dataset corrente}: la regola
-        fa riferimento agli individui \code{:UnreliableNarrator} e
-        \code{:TwistEnding} del dataset curato originario; l'importazione
-        TMDB usa identificatori diversi (slug minuscoli come
-        \code{twistending}, e nessuna keyword \code{unreliablenarrator}
-        \`e presente), quindi la regola produce 0 inferenze sul catalogo
-        attuale. La regola resta corretta e testata; il mismatch \`e un
-        esempio concreto del problema di \emph{conciliazione dei termini}
-        visto a lezione: la soluzione naturale \`e una regola di
-        allineamento (per esempio una \code{owl:equivalentProperty} o un
-        mapping ETL fra slug e vocabolario curato);
-  \item \textbf{motore SWRL parziale}: supporta solo \code{ClassAtom} e
-        \code{IndividualPropertyAtom}; niente aggregazioni (per progettazione
-        delegate all'ETL) e niente atomi built-in/SQWRL;
-  \item \textbf{OWL RL e cardinalit\`a}: il profilo non implementa tutte
-        le cardinalit\`a di OWL 2 DL; il progetto compensa con controlli
-        SPARQL espliciti, accettando il costo di mantenerli separati dagli
-        assiomi;
-  \item \textbf{euristica trasparente, non appresa}: il punteggio \`e una
-        combinazione lineare di conteggi con pesi dichiarati; non c'\`e
-        apprendimento, e la qualit\`a dipende dalla copertura di keyword,
-        cast e generi su TMDB;
-  \item \textbf{scala}: la demo \`e ottimizzata per l'uso locale; un
-        triple store con endpoint SPARQL (es.\ Fuseki) e reasoner
-        distribuito sarebbero necessari per dataset di dimensione
-        superiore.
-\end{itemize}
-
-\subsection{Lavoro futuro}
-
-Le direzioni naturali di estensione sono: l'allineamento del vocabolario
-dei tropi TMDB con TV Tropes tramite \code{owl:sameAs} e
-\code{owl:equivalentProperty}; la migrazione da rdflib a un triple store
-con endpoint SPARQL per query federate \emph{reali} a runtime; il supporto
-SQWRL per aggregazioni dichiarative; l'uso della classe
-\code{Scena}/\code{annotatedWith} per annotazioni a livello di scena; e la
-validazione dell'ontologia con reasoner OWL DL completi (HermiT/Pellet)
-oltre al profilo RL.
-
-% ============================================================
-\section{Conclusioni}
-% ============================================================
-
-CineTrope dimostra che la teoria del Semantic Web --- presentata a lezione
-come stack di linguaggi sempre pi\`u espressivi --- si traduce in un
-sistema applicativo \emph{funzionante e spiegabile per costruzione}. Ogni
-concetto teorico ha un corrispettivo osservabile: le triple RDF e i named
-graph sono il formato del dataset TriG; RDFS e OWL definiscono la
-tassonomia di classi e le propriet\`a inverse, simmetriche ed equivalenti
-che il reasoner \code{owlrl} espande in 52.608 triple inferite; SWRL ---
-con il compromesso aggregazioni/ETL discusso a lezione --- produce i
-collegamenti di collaborazione frequente; SPARQL \code{SELECT} calcola le
-raccomandazioni, \code{CONSTRUCT} genera il grafo della spiegazione e
-\code{GRAPH ?source} rende verificabile la provenienza di ogni fatto; la
-query federata \code{SERVICE} arricchisce il grafo in fase ETL senza
-comprometterne la riproducibilit\`a.
-
-La lezione metodologica pi\`u importante \`e forse la complementarit\`a dei
-livelli: nessun singolo strumento basta. Le cardinalit\`a chiedono OWL, ma
-il profilo RL le copre solo in parte e servono controlli espliciti; le
-regole SWRL collegano individui, ma non contano; l'aggregazione sta in
-SPARQL; la provenienza sta nei named graph, non nella reificazione; e
-l'Open World Assumption ricorda che i controlli \emph{segnalano} senza
-\emph{correggere}. Saper orchestrare questi compromessi --- pi\`u che
-conoscere i singoli costrutti --- \`e ci\`o che il progetto ha insegnato.
-
-% ============================================================
-\begin{thebibliography}{9}
-% ============================================================
-
-\bibitem{allemang2020}
-D.~Allemang, J.~Hendler, \emph{Semantic Web for the Working Ontologist},
-3$^{\mathrm{a}}$ ed., Elsevier, 2020.
-
-\bibitem{antoniou2012}
-G.~Antoniou, P.~Groth, F.~van Harmelen, R.~Hoekstra, \emph{A Semantic Web
-Primer}, 3$^{\mathrm{a}}$ ed., MIT Press, 2012.
-
-\bibitem{rdf11}
-W3C, \emph{RDF 1.1 Concepts and Abstract Syntax}, Recommendation, 2014.
-\url{https://www.w3.org/TR/rdf11-concepts/}
-
-\bibitem{rdfs}
-W3C, \emph{RDF Schema 1.1}, W3C Recommendation, 2014.
-\url{https://www.w3.org/TR/rdf-schema/}
-
-\bibitem{owl2}
-W3C OWL Working Group, \emph{OWL 2 Web Ontology Language Document
-Overview}, 2$^{\mathrm{a}}$ ed., 2012.
-\url{https://www.w3.org/TR/owl2-overview/}
-
-\bibitem{owl2profiles}
-B.~Motik, B.~Cuenca Grau, I.~Horrocks, et al., \emph{OWL 2 Web Ontology
-Language Profiles}, W3C Recommendation, 2012.
-\url{https://www.w3.org/TR/owl2-profiles/}
-
-\bibitem{sparql11}
-W3C, \emph{SPARQL 1.1 Query Language}, Recommendation, 2013.
-\url{https://www.w3.org/TR/sparql11-query/}
-
-\bibitem{swrl}
-I.~Horrocks, P.~F.~Patel-Schneider, H.~Boley, et al., \emph{SWRL: A
-Semantic Web Rule Language Combining OWL and RuleML}, W3C Member
-Submission, 2004. \url{https://www.w3.org/Submission/SWRL/}
-
-\bibitem{studer98}
-R.~Studer, V.~R.~Benjamins, D.~Fensel, \emph{Knowledge Engineering:
-Principles and Methods}, in \emph{Data and Knowledge Engineering},
-25(1--2), 1998.
-
-\bibitem{rdflib}
-rdflib contributors, \emph{rdflib --- a Python library for working with
-RDF}. \url{https://github.com/RDFLib/rdflib}
-
-\bibitem{owlrl}
-N.~Bassiliades, et al./owl-rl contributors, \emph{OWL-RL --- a simple OWL
-RL reasoner in Python}. \url{https://github.com/RDFLib/owlrl}
-
-\end{thebibliography}
+\FloatBarrier
 
 \end{document}

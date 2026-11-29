@@ -459,26 +459,23 @@ Questa è una domanda di altissimo livello che mostra vera padronanza teorica: *
 La risposta sta nella **tree-model property** (*proprietà del modello ad albero*) delle Logiche Descrittive ($\mathcal{SROIQ}$): OWL 2 DL è bravissimo a esprimere proprietà che si diramano ad **albero** (da un film vai al regista, dal regista vai ai suoi film...), ma **NON può esprimere cicli arbitrari tra variabili** (come **congiunzioni di due ruoli paralleli**, **triangoli** o **diamanti a 4 nodi**)!
 
 ```mermaid
-flowchart LR
-    subgraph OWL["OWL 2 DL (Albero — OK)"]
-        direction TB
-        O1["?p (RegistaAttore)"] --> O2["ha diretto film ?f1"]
-        O1 --> O3["ha recitato in film ?f2<br/>(anche diverso!)"]
+flowchart TB
+    subgraph OWL["OWL 2 DL - Albero (OK)"]
+        O1["?p (RegistaAttore)"] -->|directorOf| O2["?f1 (Film 1)"]
+        O1 -->|actedIn| O3["?f2 (Film 2, anche diverso)"]
     end
 
-    subgraph SWRL1["SWRL: Congiunzione di ruoli (NON-albero)"]
-        direction TB
-        S1["?f (Film)"] -->|directedBy| S2["?p (AutoreInterprete)"]
+    subgraph SWRL1["SWRL - Congiunzione di ruoli (NON albero)"]
+        S1["?f (Stesso Film)"] -->|directedBy| S2["?p (AutoreInterprete)"]
         S1 -->|starring| S2
     end
 
-    subgraph SWRL2["SWRL: Diamante a 4 nodi (NON-albero)"]
-        direction TB
-        D1["?f1 ≠ ?f2"] -->|directedBy| D2["?d (Regista)"]
-        D3["?f2"] -->|directedBy| D2
+    subgraph SWRL2["SWRL - Diamante a 4 nodi (NON albero)"]
+        D1["?f1 (Film 1)"] -->|directedBy| D2["?d (Regista)"]
+        D3["?f2 (Film 2, diverso da ?f1)"] -->|directedBy| D2
         D1 -->|starring| D4["?a (Attore)"]
         D3 -->|starring| D4
-        D2 -.->|hasFrequentCollaborator| D4
+        D2 -. hasFrequentCollaborator .-> D4
     end
 ```
 
