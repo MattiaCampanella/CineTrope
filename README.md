@@ -145,14 +145,10 @@ Componenti principali:
 
 ## Ontologia
 
-L'ontologia è modulare: `data/ontology/cinetrope.ttl` è la radice (`owl:imports`) e i
-moduli sono in `data/ontology/schema/` (classi, proprietà oggetto/dati, classi
-definite, allineamenti a schema.org/DBpedia/Wikidata, assiomi DL-only). Tabelle
-complete, property chain e classi definite sono in [docs/ontology.md](docs/ontology.md).
-`python scripts/pipeline.py validate` controlla label IT/EN, domain/range, inversi e cicli.
-Per i nuovi campi TMDB vedi [docs/PROSSIMI_PASSI.md](docs/PROSSIMI_PASSI.md).
+L'ontologia OWL 2 DL è stata progettata e modellata con **Protégé** (verificata con il reasoner **HermiT** e **SWRLTab** per le regole SWRL) ed esportata in `data/ontology/core.owl` (RDF/XML) e `data/ontology/core.ttl` (Turtle, usato come sorgente di verità dal backend).
+`python scripts/pipeline.py validate` controlla label IT/EN, commenti sulle classi definite, domain/range, inversi e cicli sulla TBox di `core.ttl`.
 
-Namespace: `http://example.org/cinetrope#` (`:`).
+Namespace: `http://example.org/cinetrope#` (`ct:` / `:`).
 
 Classi principali: `OperaAudiovisiva`, `Film`, `SerieTV`, `Persona`, `Regista`,
 `Attore`, `Genere`, `Tropo`, `ElementoDescrittivo`, `Fonte`, `MindBender`.
@@ -309,7 +305,7 @@ CineTrope/
 │   ├── config.py  etl.py  queries.py  reasoning.py  swrl.py
 │   └── store.py  search.py  tmdb.py  web.py  cli.py
 ├── data/
-│   ├── ontology/           # cinetrope.ttl, schema/*.ttl, regole SWRL
+│   ├── ontology/           # core.owl e core.ttl (esportati da Protégé, incluse le regole SWRL)
 │   ├── queries/            # query SPARQL, rules/ per le classi definite
 │   ├── raw/                # films, people, genres, images, dbpedia_birthdates (JSON)
 │   └── generated/          # creato dal build, ignorato da git
