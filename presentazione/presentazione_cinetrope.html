@@ -1,1440 +1,2201 @@
 <!DOCTYPE html>
 <html lang="it">
+
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>CineTrope — Presentazione Semantic Web</title>
-<style>
-  :root {
-    --bg: #0b1020;
-    --bg-card: #121933;
-    --bg-card-2: #172042;
-    --border: rgba(148, 163, 184, 0.22);
-    --text: #e8edf7;
-    --muted: #94a3b8;
-    --blue: #38bdf8;
-    --blue-bg: rgba(56, 189, 248, 0.14);
-    --amber: #f59e0b;
-    --amber-bg: rgba(245, 158, 11, 0.16);
-    --purple: #a78bfa;
-    --purple-bg: rgba(167, 139, 250, 0.16);
-    --green: #34d399;
-    --green-bg: rgba(52, 211, 153, 0.14);
-    --red: #fb7185;
-    --red-bg: rgba(251, 113, 133, 0.14);
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineTrope — Presentazione Semantic Web</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-card: #121933;
+      --bg-card-2: #172042;
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #e8edf7;
+      --muted: #94a3b8;
+      --blue: #38bdf8;
+      --blue-bg: rgba(56, 189, 248, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.16);
+      --purple: #a78bfa;
+      --purple-bg: rgba(167, 139, 250, 0.16);
+      --green: #34d399;
+      --green-bg: rgba(52, 211, 153, 0.14);
+      --red: #fb7185;
+      --red-bg: rgba(251, 113, 133, 0.14);
+    }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-  html, body {
-    width: 100%; height: 100%;
-    overflow: hidden;
-    background: radial-gradient(circle at 18% 12%, #172246 0%, #0b1020 55%, #070b15 100%);
-    color: var(--text);
-    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 18% 12%, #172246 0%, #0b1020 55%, #070b15 100%);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
 
-  code, .mono {
-    font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
-    font-size: 0.9em;
-    background: rgba(148, 163, 184, 0.14);
-    padding: 0.1em 0.35em;
-    border-radius: 5px;
-    color: #cde8ff;
-  }
+    code,
+    .mono {
+      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+      font-size: 0.9em;
+      background: rgba(148, 163, 184, 0.14);
+      padding: 0.1em 0.35em;
+      border-radius: 5px;
+      color: #cde8ff;
+    }
 
-  /* Deck container */
-  .deck {
-    position: relative;
-    width: 100vw;
-    height: 100vh;
-    overflow: hidden;
-  }
+    /* Deck container */
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
 
-  .slide {
-    position: absolute;
-    inset: 0;
-    padding: 40px 64px 72px;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    opacity: 0;
-    transform: translateX(36px);
-    pointer-events: none;
-    transition: opacity 0.38s ease, transform 0.38s ease;
-    overflow-y: auto;
-  }
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 40px 64px 72px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      opacity: 0;
+      transform: translateX(36px);
+      pointer-events: none;
+      transition: opacity 0.38s ease, transform 0.38s ease;
+      overflow-y: auto;
+    }
 
-  .slide.active {
-    opacity: 1;
-    transform: translateX(0);
-    pointer-events: auto;
-  }
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
 
-  .slide.prev {
-    transform: translateX(-36px);
-  }
+    .slide.prev {
+      transform: translateX(-36px);
+    }
 
-  .slide-header {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    margin-bottom: 18px;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 10px;
-  }
+    .slide-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
 
-  .kicker {
-    font-size: 0.78rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--blue);
-    margin-bottom: 4px;
-  }
+    .kicker {
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 4px;
+    }
 
-  h1 {
-    font-size: clamp(2.1rem, 3.6vw, 3.2rem);
-    line-height: 1.12;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
+    h1 {
+      font-size: clamp(2.1rem, 3.6vw, 3.2rem);
+      line-height: 1.12;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
 
-  h2 {
-    font-size: clamp(1.45rem, 2.3vw, 2rem);
-    font-weight: 700;
-    letter-spacing: -0.015em;
-  }
+    h2 {
+      font-size: clamp(1.45rem, 2.3vw, 2rem);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
 
-  h3 {
-    font-size: 1.05rem;
-    font-weight: 600;
-    margin-bottom: 8px;
-  }
+    h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
 
-  p, li {
-    font-size: 0.96rem;
-    line-height: 1.5;
-    color: #d6dfee;
-  }
+    p,
+    li {
+      font-size: 0.96rem;
+      line-height: 1.5;
+      color: #d6dfee;
+    }
 
-  ul { list-style: none; }
-  ul li {
-    position: relative;
-    padding-left: 16px;
-    margin-bottom: 7px;
-  }
-  ul li::before {
-    content: "";
-    position: absolute;
-    left: 0; top: 9px;
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: var(--blue);
-  }
+    ul {
+      list-style: none;
+    }
 
-  .grid-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 18px;
-    flex: 1;
-    min-height: 0;
-  }
+    ul li {
+      position: relative;
+      padding-left: 16px;
+      margin-bottom: 7px;
+    }
 
-  .grid-3 {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-  }
+    ul li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
 
-  .card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 16px 18px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
-  }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      flex: 1;
+      min-height: 0;
+    }
 
-  .card-amber { border-color: rgba(245, 158, 11, 0.45); background: linear-gradient(180deg, rgba(245,158,11,0.08), var(--bg-card)); }
-  .card-blue { border-color: rgba(56, 189, 248, 0.45); background: linear-gradient(180deg, rgba(56,189,248,0.08), var(--bg-card)); }
-  .card-purple { border-color: rgba(167, 139, 250, 0.45); background: linear-gradient(180deg, rgba(167,139,250,0.08), var(--bg-card)); }
-  .card-green { border-color: rgba(52, 211, 153, 0.45); background: linear-gradient(180deg, rgba(52,211,153,0.08), var(--bg-card)); }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
 
-  .pill {
-    display: inline-block;
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    border: 1px solid transparent;
-  }
-  .pill-blue { color: var(--blue); background: var(--blue-bg); border-color: rgba(56,189,248,0.35); }
-  .pill-amber { color: var(--amber); background: var(--amber-bg); border-color: rgba(245,158,11,0.35); }
-  .pill-purple { color: var(--purple); background: var(--purple-bg); border-color: rgba(167,139,250,0.35); }
-  .pill-green { color: var(--green); background: var(--green-bg); border-color: rgba(52,211,153,0.35); }
-  .pill-red { color: var(--red); background: var(--red-bg); border-color: rgba(251,113,133,0.35); }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+    }
 
-  /* Controls / Buttons */
-  .btn {
-    background: var(--bg-card-2);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 7px 14px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-  }
-  .btn:hover { border-color: var(--blue); color: #fff; transform: translateY(-1px); }
-  .btn-primary {
-    background: linear-gradient(135deg, #2563eb, #0284c7);
-    border-color: rgba(56,189,248,0.5);
-    color: #fff;
-  }
-  .btn-primary:hover { filter: brightness(1.12); }
-  .btn-active {
-    background: var(--amber-bg);
-    border-color: var(--amber);
-    color: var(--amber);
-  }
+    .card-amber {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.08), var(--bg-card));
+    }
 
-  /* Cover slide */
-  .cover {
-    justify-content: center;
-    align-items: flex-start;
-    padding-left: 88px;
-    padding-right: 88px;
-  }
-  .cover-bg {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.35;
-  }
-  .cover-content {
-    position: relative;
-    z-index: 2;
-    max-width: 820px;
-  }
-  .cover-sub {
-    margin-top: 16px;
-    font-size: 1.15rem;
-    color: var(--muted);
-    max-width: 680px;
-  }
-  .cover-meta {
-    margin-top: 28px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .cover-author {
-    margin-top: 26px;
-    font-size: 0.95rem;
-    color: #cbd5e1;
-  }
+    .card-blue {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.08), var(--bg-card));
+    }
 
-  /* Filterable Defined Classes Grid */
-  .dc-filters {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 12px;
-    flex-wrap: wrap;
-  }
-  .dc-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-  }
-  .dc-item {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 9px 11px;
-    transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
-  }
-  .dc-item.dim { opacity: 0.22; transform: scale(0.97); }
-  .dc-item.hl { border-color: var(--amber); box-shadow: 0 0 0 1px rgba(245,158,11,0.35); }
-  .dc-name {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-weight: 700;
-    font-size: 0.86rem;
-    color: #fde68a;
-    margin-bottom: 4px;
-  }
-  .dc-count {
-    font-size: 0.72rem;
-    color: var(--muted);
-    background: rgba(255,255,255,0.06);
-    padding: 1px 6px;
-    border-radius: 999px;
-  }
-  .dc-expr {
-    font-family: "Cascadia Code", Consolas, monospace;
-    font-size: 0.72rem;
-    color: #cbd5e1;
-    line-height: 1.35;
-  }
+    .card-purple {
+      border-color: rgba(167, 139, 250, 0.45);
+      background: linear-gradient(180deg, rgba(167, 139, 250, 0.08), var(--bg-card));
+    }
 
-  /* Interactive SVG Stage */
-  .stage-wrap {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    min-height: 0;
-  }
-  .stage-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-  .stage-controls { display: flex; gap: 8px; align-items: center; }
-  .stage-caption {
-    flex: 1;
-    min-width: 280px;
-    background: var(--bg-card-2);
-    border: 1px solid var(--border);
-    border-left: 3px solid var(--amber);
-    border-radius: 8px;
-    padding: 8px 14px;
-    font-size: 0.88rem;
-    color: #e2e8f0;
-  }
-  .svg-box {
-    flex: 1;
-    background: rgba(11, 16, 32, 0.72);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    padding: 8px;
-  }
-  .svg-box svg {
-    width: 100%;
-    height: 100%;
-    max-height: 100%;
-  }
+    .card-green {
+      border-color: rgba(52, 211, 153, 0.45);
+      background: linear-gradient(180deg, rgba(52, 211, 153, 0.08), var(--bg-card));
+    }
 
-  /* SVG Animation Classes */
-  .inf-node, .inf-edge {
-    opacity: 0;
-    transition: opacity 0.55s ease, transform 0.55s ease;
-  }
-  .inf-node.show, .inf-edge.show {
-    opacity: 1;
-  }
-  .inf-edge path, .inf-edge line {
-    stroke-dasharray: 6 5;
-  }
-  .inf-edge.show path, .inf-edge.show line {
-    animation: dashFlow 1.4s linear infinite;
-  }
-  @keyframes dashFlow {
-    to { stroke-dashoffset: -22; }
-  }
-  .pulse-glow {
-    animation: pulseGlow 1.6s ease-in-out infinite;
-  }
-  @keyframes pulseGlow {
-    0%, 100% { filter: drop-shadow(0 0 3px rgba(245, 158, 11, 0.35)); }
-    50% { filter: drop-shadow(0 0 11px rgba(245, 158, 11, 0.85)); }
-  }
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
 
-  /* OWA / No-UNA Demo Cards */
-  .owa-buckets {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin-top: 12px;
-  }
-  .bucket {
-    background: rgba(15, 23, 42, 0.85);
-    border: 1px dashed var(--border);
-    border-radius: 10px;
-    padding: 10px;
-    min-height: 112px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    transition: border-color 0.3s ease, background 0.3s ease;
-  }
-  .bucket.lit-amber { border-color: var(--amber); background: rgba(245, 158, 11, 0.08); }
-  .bucket.lit-blue { border-color: var(--blue); background: rgba(56, 189, 248, 0.08); }
-  .bucket.lit-red { border-color: var(--red); background: rgba(251, 113, 133, 0.08); }
-  .bucket-title {
-    font-size: 0.78rem;
-    font-weight: 700;
-    text-align: center;
-  }
-  .film-chip {
-    background: var(--bg-card-2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 6px 8px;
-    font-size: 0.78rem;
-    text-align: center;
-    transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .film-chip span { display: block; font-size: 0.7rem; color: var(--muted); }
+    .pill-blue {
+      color: var(--blue);
+      background: var(--blue-bg);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
 
-  /* SWRL Tabs */
-  .swrl-tabs { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
-  .swrl-panel { display: none; flex: 1; flex-direction: column; gap: 10px; min-height: 0; }
-  .swrl-panel.active { display: flex; }
+    .pill-amber {
+      color: var(--amber);
+      background: var(--amber-bg);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
 
-  .rule-box {
-    background: #0d1428;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 14px;
-    font-family: "Cascadia Code", Consolas, monospace;
-    font-size: 0.78rem;
-    color: #dbeafe;
-    line-height: 1.5;
-  }
+    .pill-purple {
+      color: var(--purple);
+      background: var(--purple-bg);
+      border-color: rgba(167, 139, 250, 0.35);
+    }
 
-  /* Bottom Navigation HUD */
-  .hud {
-    position: fixed;
-    left: 0; right: 0; bottom: 0;
-    height: 54px;
-    padding: 0 28px;
-    background: rgba(9, 13, 26, 0.88);
-    backdrop-filter: blur(10px);
-    border-top: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    z-index: 50;
-  }
-  .hud-left { display: flex; align-items: center; gap: 10px; font-size: 0.82rem; color: var(--muted); }
-  .hud-dots { display: flex; gap: 7px; align-items: center; }
-  .dot {
-    width: 9px; height: 9px;
-    border-radius: 50%;
-    background: rgba(148, 163, 184, 0.3);
-    cursor: pointer;
-    transition: all 0.25s ease;
-  }
-  .dot.active {
-    width: 24px;
-    border-radius: 999px;
-    background: var(--blue);
-  }
-  .hud-right { display: flex; align-items: center; gap: 8px; }
-  .progress-line {
-    position: fixed;
-    top: 0; left: 0;
-    height: 3px;
-    background: linear-gradient(90deg, var(--blue), var(--purple), var(--amber));
-    transition: width 0.35s ease;
-    z-index: 60;
-  }
+    .pill-green {
+      color: var(--green);
+      background: var(--green-bg);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
 
-  .stat-row {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    margin-top: 14px;
-  }
-  .stat-box {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px;
-    text-align: center;
-  }
-  .stat-num { font-size: 1.55rem; font-weight: 700; color: var(--blue); }
-  .stat-lbl { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .pill-red {
+      color: var(--red);
+      background: var(--red-bg);
+      border-color: rgba(251, 113, 133, 0.35);
+    }
 
-  @media (max-width: 980px) {
-    .slide { padding: 24px 24px 70px; }
-    .grid-2, .grid-3, .dc-grid, .stat-row { grid-template-columns: 1fr; }
-  }
-</style>
+    /* Controls / Buttons */
+    .btn {
+      background: var(--bg-card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--blue);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.12);
+    }
+
+    .btn-active {
+      background: var(--amber-bg);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    /* Cover slide */
+    .cover {
+      justify-content: center;
+      align-items: flex-start;
+      padding-left: 88px;
+      padding-right: 88px;
+    }
+
+    .cover-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.35;
+    }
+
+    .cover-content {
+      position: relative;
+      z-index: 2;
+      max-width: 820px;
+    }
+
+    .cover-sub {
+      margin-top: 16px;
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 680px;
+    }
+
+    .cover-meta {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .cover-author {
+      margin-top: 26px;
+      font-size: 0.95rem;
+      color: #cbd5e1;
+    }
+
+    /* Filterable Defined Classes Grid */
+    .dc-filters {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .dc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .dc-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .dc-item.dim {
+      opacity: 0.22;
+      transform: scale(0.97);
+    }
+
+    .dc-item.hl {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35);
+    }
+
+    .dc-name {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: #fde68a;
+      margin-bottom: 4px;
+    }
+
+    .dc-count {
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .dc-expr {
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      line-height: 1.35;
+    }
+
+    /* Interactive SVG Stage */
+    .stage-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .stage-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stage-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .stage-caption {
+      flex: 1;
+      min-width: 280px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--amber);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      color: #e2e8f0;
+    }
+
+    .stage-wrap>.stage-caption {
+      flex: 0 0 auto;
+    }
+
+    .svg-box {
+      flex: 1;
+      min-height: 0;
+      background: rgba(11, 16, 32, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 8px;
+    }
+
+    .svg-box svg {
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+    }
+
+    /* SVG Animation Classes */
+    .inf-node,
+    .inf-edge {
+      opacity: 0;
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    .inf-node.show,
+    .inf-edge.show {
+      opacity: 1;
+    }
+
+    .inf-edge path,
+    .inf-edge line {
+      stroke-dasharray: 6 5;
+    }
+
+    .inf-edge.show path,
+    .inf-edge.show line {
+      animation: dashFlow 1.4s linear infinite;
+    }
+
+    @keyframes dashFlow {
+      to {
+        stroke-dashoffset: -22;
+      }
+    }
+
+    .pulse-glow {
+      animation: pulseGlow 1.6s ease-in-out infinite;
+    }
+
+    /* Slide 2: Federated SERVICE query looping animation (6s cycle) */
+    .fed-req {
+      animation: fedReq 6s ease-in-out infinite;
+    }
+    .fed-res {
+      animation: fedRes 6s ease-in-out infinite;
+    }
+    .fed-merge {
+      animation: fedMerge 6s ease-in-out infinite;
+    }
+    @keyframes fedReq {
+      0%, 6% { opacity: 0; }
+      14%, 88% { opacity: 1; }
+      95%, 100% { opacity: 0; }
+    }
+    @keyframes fedRes {
+      0%, 32% { opacity: 0; }
+      40%, 88% { opacity: 1; }
+      95%, 100% { opacity: 0; }
+    }
+    @keyframes fedMerge {
+      0%, 58% { opacity: 0; transform: translateY(4px); }
+      66%, 88% { opacity: 1; transform: translateY(0); }
+      95%, 100% { opacity: 0; transform: translateY(4px); }
+    }
+
+    @keyframes pulseGlow {
+
+      0%,
+      100% {
+        filter: drop-shadow(0 0 3px rgba(245, 158, 11, 0.35));
+      }
+
+      50% {
+        filter: drop-shadow(0 0 11px rgba(245, 158, 11, 0.85));
+      }
+    }
+
+    /* OWA / No-UNA Demo Cards */
+    .owa-buckets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .bucket {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.3s ease, background 0.3s ease;
+    }
+
+    .bucket.lit-amber {
+      border-color: var(--amber);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .bucket.lit-blue {
+      border-color: var(--blue);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .bucket.lit-red {
+      border-color: var(--red);
+      background: rgba(251, 113, 133, 0.08);
+    }
+
+    .bucket-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .owa-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .owa-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 0.72rem;
+      line-height: 1.25;
+      color: #e2e8f0;
+    }
+
+    .owa-row .owa-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .owa-row .owa-rt {
+      flex-shrink: 0;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    .owa-more {
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 2px;
+      font-style: italic;
+    }
+
+    .film-chip {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.78rem;
+      text-align: center;
+      transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .film-chip span {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    /* SWRL Tabs */
+    .swrl-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .swrl-panel {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .swrl-panel.active {
+      display: flex;
+    }
+
+    .rule-box {
+      background: #0d1428;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 0.78rem;
+      color: #dbeafe;
+      line-height: 1.5;
+    }
+
+    /* Bottom Navigation HUD */
+    .hud {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 54px;
+      padding: 0 28px;
+      background: rgba(9, 13, 26, 0.88);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 50;
+    }
+
+    .hud-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .hud-dots {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.3);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .dot.active {
+      width: 24px;
+      border-radius: 999px;
+      background: var(--blue);
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .progress-line {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--blue), var(--purple), var(--amber));
+      transition: width 0.35s ease;
+      z-index: 60;
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    .stat-lbl {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    @media (max-width: 980px) {
+      .slide {
+        padding: 24px 24px 70px;
+      }
+
+      .grid-2,
+      .grid-3,
+      .dc-grid,
+      .stat-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
+
 <body>
 
-<div class="progress-line" id="progressLine"></div>
+  <div class="progress-line" id="progressLine"></div>
 
-<main class="deck" id="deck">
+  <main class="deck" id="deck">
 
-  <!-- ==================== SLIDE 1: COPERTINA ==================== -->
-  <section class="slide cover active" data-title="Copertina">
-    <svg class="cover-bg" viewBox="0 0 1200 680" preserveAspectRatio="xMidYMid slice">
-      <g stroke="#38bdf8" stroke-opacity="0.28" stroke-width="1.4" fill="none">
-        <line x1="760" y1="140" x2="960" y2="210" />
-        <line x1="960" y1="210" x2="1080" y2="390" />
-        <line x1="760" y1="140" x2="860" y2="420" />
-        <line x1="860" y1="420" x2="1080" y2="390" />
-        <line x1="960" y1="210" x2="860" y2="420" stroke="#a78bfa" stroke-dasharray="6 5" />
-        <line x1="650" y1="330" x2="860" y2="420" stroke="#f59e0b" stroke-dasharray="6 5" />
-        <line x1="650" y1="330" x2="760" y2="140" />
-      </g>
-      <g>
-        <circle cx="760" cy="140" r="14" fill="#38bdf8" opacity="0.7" />
-        <circle cx="960" cy="210" r="18" fill="#f59e0b" opacity="0.75" />
-        <circle cx="1080" cy="390" r="12" fill="#34d399" opacity="0.7" />
-        <circle cx="860" cy="420" r="16" fill="#a78bfa" opacity="0.75" />
-        <circle cx="650" cy="330" r="11" fill="#38bdf8" opacity="0.6" />
-      </g>
-    </svg>
-    <div class="cover-content">
-      <div class="kicker">Universit&agrave; degli Studi di Catania &middot; Esame di Semantic Web &middot; A.A. 2025/26</div>
-      <h1>CineTrope</h1>
-      <p class="cover-sub">
-        Ontologia OWL 2 DL e regole SWRL per la raccomandazione spiegabile di film, modellata in Prot&eacute;g&eacute; e verificata con HermiT.
-      </p>
-      <div class="cover-meta">
-        <span class="pill pill-blue">Prot&eacute;g&eacute; 5.6+ &amp; HermiT</span>
-        <span class="pill pill-amber">16 Classi Definite OWL 2 DL</span>
-        <span class="pill pill-purple">6 Regole SWRL DL-safe</span>
-        <span class="pill pill-green">Named Graph &amp; SPARQL</span>
+    <!-- ==================== SLIDE 1: COPERTINA ==================== -->
+    <section class="slide cover active" data-title="Copertina">
+      <svg class="cover-bg" viewBox="0 0 1200 680" preserveAspectRatio="xMidYMid slice">
+        <g stroke="#38bdf8" stroke-opacity="0.28" stroke-width="1.4" fill="none">
+          <line x1="760" y1="140" x2="960" y2="210" />
+          <line x1="960" y1="210" x2="1080" y2="390" />
+          <line x1="760" y1="140" x2="860" y2="420" />
+          <line x1="860" y1="420" x2="1080" y2="390" />
+          <line x1="960" y1="210" x2="860" y2="420" stroke="#a78bfa" stroke-dasharray="6 5" />
+          <line x1="650" y1="330" x2="860" y2="420" stroke="#f59e0b" stroke-dasharray="6 5" />
+          <line x1="650" y1="330" x2="760" y2="140" />
+        </g>
+        <g>
+          <circle cx="760" cy="140" r="14" fill="#38bdf8" opacity="0.7" />
+          <circle cx="960" cy="210" r="18" fill="#f59e0b" opacity="0.75" />
+          <circle cx="1080" cy="390" r="12" fill="#34d399" opacity="0.7" />
+          <circle cx="860" cy="420" r="16" fill="#a78bfa" opacity="0.75" />
+          <circle cx="650" cy="330" r="11" fill="#38bdf8" opacity="0.6" />
+        </g>
+      </svg>
+      <div class="cover-content">
+        <div class="kicker">Universit&agrave; degli Studi di Catania &middot; Esame di Semantic Web &middot; A.A.
+          2025/26</div>
+        <h1>CineTrope</h1>
+        <p class="cover-sub">
+          Ontologia OWL 2 DL e regole SWRL per la raccomandazione spiegabile di film, modellata in Prot&eacute;g&eacute;
+          e verificata con HermiT.
+        </p>
+        <div class="cover-meta">
+          <span class="pill pill-blue">Prot&eacute;g&eacute; 5.6+ &amp; HermiT</span>
+          <span class="pill pill-amber">16 Classi Definite OWL 2 DL</span>
+          <span class="pill pill-purple">6 Regole SWRL DL-safe</span>
+          <span class="pill pill-green">Named Graph &amp; SPARQL</span>
+        </div>
+        <p class="cover-author">Mattia Campanella &middot; Corso di Laurea Magistrale in Informatica</p>
       </div>
-      <p class="cover-author">Mattia Campanella &middot; Corso di Laurea Magistrale in Informatica</p>
-    </div>
-  </section>
+    </section>
 
-  <!-- ==================== SLIDE 2: PROGETTO, FONTI E PROTEGE ==================== -->
-  <section class="slide" data-title="Obiettivo e Fonti">
-    <div class="slide-header">
-      <div>
-        <div class="kicker">1. Panoramica e modellazione</div>
-        <h2>Obiettivo del progetto, fonti dati e workflow in Prot&eacute;g&eacute;</h2>
-      </div>
-      <span class="pill pill-blue">core.owl / core.ttl</span>
-    </div>
-
-    <div class="grid-2">
-      <div class="card card-blue">
-        <h3>Perch&eacute; un'ontologia invece di un DB classico</h3>
-        <ul>
-          <li>Dato un film, CineTrope propone 5 titoli affini e spiega il perch&eacute; mostrando tropi, regia, cast, generi e fonte di ogni asserzione.</li>
-          <li>L'ontologia (<code>ct:</code>) &egrave; modellata in Prot&eacute;g&eacute; 5.6+, verificata con HermiT (0 inconsistenze) e SWRLTab, ed esportata in RDF/XML (<code>core.owl</code>) e Turtle (<code>core.ttl</code>).</li>
-          <li>La provenienza dei fatti usa i Named Graph in TriG invece della reificazione <code>rdf:Statement</code>, evitando di quadruplicare le triple.</li>
-          <li>Classi e propriet&agrave; sono allineate con <code>owl:equivalentClass</code> e <code>owl:equivalentProperty</code> a Schema.org, DBpedia, Wikidata, FOAF, SKOS e Dublin Core.</li>
-        </ul>
+    <!-- ==================== SLIDE 2: PROGETTO, FONTI E PROTEGE ==================== -->
+    <section class="slide" data-title="Obiettivo e Fonti">
+      <div class="slide-header" style="margin-bottom:12px;">
+        <div>
+          <div class="kicker">1. Panoramica, fondamenti RDF e workflow</div>
+          <h2>Obiettivo del progetto, fonti Linked Data e pipeline</h2>
+        </div>
+        <span class="pill pill-blue">core.owl &middot; core.ttl &middot; store.trig</span>
       </div>
 
-      <div class="card card-green">
-        <h3>Integrazione Linked Open Data (3 fonti)</h3>
-        <ul>
-          <li><code>ct:TMDB</code>: 100 film popolari (<code>ct:TMDB*</code>), 1&thinsp;019 persone, 18 generi (17 canonici + alias <code>ct:SciFi</code>), 879 tropi, studi, paesi, lingue e collezioni.</li>
-          <li><code>ct:DBpedia</code>: data e anno di nascita (<code>birthDate</code>, <code>birthYear</code>) di 43 registi recuperati con query federata <code>SERVICE</code> e collegati con <code>owl:sameAs</code> a <code>dbr:*</code>.</li>
-          <li><code>ct:Wikidata</code>: premi Oscar Best Picture (<code>wd:Q102427</code>) collegati tramite <code>owl:sameAs</code> ai vincitori del corpus (<em>Rocky</em> e <em>Parasite</em>).</li>
-        </ul>
+      <div class="grid-2" style="gap:14px;">
+        <div class="card card-blue" style="padding:13px 16px;">
+          <h3 style="margin-bottom:6px;">Perch&eacute; un'ontologia &amp; fondamenti RDF/OWL</h3>
+          <ul style="font-size:0.84rem;">
+            <li style="font-size:0.84rem; margin-bottom:5px;"><strong>Spiegabilit&agrave; e inferenza:</strong> a differenza di un DB SQL chiuso (CWA), HermiT deduce nuove classi/relazioni, verifica la consistenza e spiega ogni suggerimento.</li>
+            <li style="font-size:0.84rem; margin-bottom:5px;"><strong>Principio AAA &amp; IRI canonici:</strong> pi&ugrave; fonti arricchiscono gli stessi individui (<code>ct:TMDB27205</code> evita omonimie tra remake) tramite <em>graph merging</em> senza modificare lo schema.</li>
+            <li style="font-size:0.84rem; margin-bottom:5px;"><strong>Blank Nodes &amp; liste chiuse:</strong> usati nella TBox/SWRL (restrizioni anonime, <code>AllDifferent</code>, <code>rdf:List</code>), mai per gli individui di dominio (tutti con IRI permanenti).</li>
+            <li style="font-size:0.84rem; margin-bottom:0;"><strong>Named Graph (TriG):</strong> ogni tripla &egrave; salvata come quadrupla <code>(S, P, O, G)</code> in 5 grafi distinti (<code>:Ontology</code>, <code>:TMDB</code>, <code>:DBpedia</code>, <code>:Wikidata</code>, <code>:Inferred</code>) per tracciare la fonte di ogni fatto e separare asserzioni e inferenze.</li>
+          </ul>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:10px; min-height:0;">
+          <div class="card card-green" style="padding:11px 15px;">
+            <h3 style="margin-bottom:5px; font-size:0.98rem;">Integrazione Linked Open Data e vocabolari</h3>
+            <ul>
+              <li style="font-size:0.79rem; line-height:1.36; margin-bottom:4px;"><strong><code>ct:TMDB</code>:</strong> 100 film, 1&thinsp;019 persone, 18 generi (17 canonici + <code>ct:SciFi</code>), 879 tropi e letterali tipizzati (<code>xsd:integer</code>, <code>xsd:decimal</code>).</li>
+              <li style="font-size:0.79rem; line-height:1.36; margin-bottom:4px;"><strong><code>ct:DBpedia</code> &amp; <code>ct:Wikidata</code>:</strong> 43 registi arricchiti via <code>SERVICE</code> + Oscar su <em>Rocky</em> e <em>Parasite</em> &rarr; <strong>48 <code>owl:sameAs</code></strong>.</li>
+              <li style="font-size:0.79rem; line-height:1.36; margin-bottom:0;"><strong>Riuso di 6 standard:</strong> <code>equivalentClass</code>/<code>Property</code> a Schema.org, DBpedia, Wikidata, FOAF (<code>ct:Persona &equiv; foaf:Person</code>), SKOS e Dublin Core.</li>
+            </ul>
+          </div>
+
+          <div class="card card-green" style="flex:1; min-height:0; padding:10px 14px; display:flex; flex-direction:column;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+              <h3 style="margin:0; font-size:0.9rem;">Query federata <code>SERVICE</code> (Registi + DBpedia)</h3>
+              <span class="pill pill-green" style="font-size:0.7rem; padding:2px 8px;">ETL offline &rarr; ct:DBpedia</span>
+            </div>
+            <div class="svg-box" style="flex:1; min-height:0; padding:4px;">
+              <svg viewBox="0 0 460 128">
+                <defs>
+                  <marker id="mCyan" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                    <path d="M0,1 L7,4 L0,7 Z" fill="#38bdf8" />
+                  </marker>
+                  <marker id="mEmer" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                    <path d="M0,1 L7,4 L0,7 Z" fill="#34d399" />
+                  </marker>
+                </defs>
+
+                <!-- Local Director Node -->
+                <rect x="8" y="14" width="154" height="50" rx="8" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.6" />
+                <text x="85" y="34" text-anchor="middle" fill="#e0f2fe" font-size="11.2" font-weight="700">ct:ChristopherNolan</text>
+                <text x="85" y="49" text-anchor="middle" fill="#93c5fd" font-size="9.2">ct:TMDB &middot; sameAs dbr:*</text>
+
+                <!-- Remote DBpedia Endpoint -->
+                <rect x="298" y="14" width="154" height="50" rx="8" fill="rgba(52,211,153,0.14)" stroke="#34d399" stroke-width="1.6" />
+                <text x="375" y="34" text-anchor="middle" fill="#d1fae5" font-size="11" font-weight="700">DBpedia Endpoint</text>
+                <text x="375" y="49" text-anchor="middle" fill="#6ee7b7" font-size="9.2">dbo:birthDate "1970-07-30"</text>
+
+                <!-- Step 1: Request arrow (left -> right) -->
+                <g class="fed-req">
+                  <path d="M164,29 L294,29" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#mCyan)" style="animation: dashFlow 1.2s linear infinite;" />
+                  <text x="230" y="22" text-anchor="middle" fill="#7dd3fc" font-size="9.2" font-family="Consolas, monospace">SERVICE &lt;dbpedia/sparql&gt;</text>
+                </g>
+
+                <!-- Step 2: Response arrow (right -> left) -->
+                <g class="fed-res">
+                  <path d="M294,50 L164,50" fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#mEmer)" style="animation: dashFlow 1.2s linear infinite;" />
+                  <text x="230" y="64" text-anchor="middle" fill="#6ee7b7" font-size="9.2" font-family="Consolas, monospace">dbo:birthDate &rarr; 1970-07-30</text>
+                </g>
+
+                <!-- Step 3: Merged triple into ct:DBpedia Named Graph -->
+                <g class="fed-merge">
+                  <line x1="85" y1="66" x2="85" y2="84" stroke="#34d399" stroke-width="1.8" marker-end="url(#mEmer)" />
+                  <rect x="8" y="87" width="444" height="32" rx="7" fill="rgba(52,211,153,0.16)" stroke="#34d399" stroke-width="1.5" />
+                  <text x="230" y="107" text-anchor="middle" fill="#ecfdf5" font-size="10" font-family="Consolas, monospace">
+                    GRAPH :DBpedia { :ChristopherNolan :birthDate "1970-07-30" }
+                  </text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
 
-    <div class="stat-row">
-      <div class="stat-box"><div class="stat-num">14&thinsp;916</div><div class="stat-lbl">Triple esplicite in core.ttl</div></div>
-      <div class="stat-box"><div class="stat-num" style="color:var(--amber)">16</div><div class="stat-lbl">Classi definite OWL 2 DL</div></div>
-      <div class="stat-box"><div class="stat-num" style="color:var(--purple)">6</div><div class="stat-lbl">Regole SWRL DL-safe</div></div>
-      <div class="stat-box"><div class="stat-num" style="color:var(--green)">0</div><div class="stat-lbl">Inconsistenze con HermiT</div></div>
-    </div>
-  </section>
-
-  <!-- ==================== SLIDE 3: CLASSI PRIMITIVE E TASSONOMIA ==================== -->
-  <section class="slide" data-title="Tassonomia TBox">
-    <div class="slide-header">
-      <div>
-        <div class="kicker">2. Architettura TBox</div>
-        <h2>Classi primitive, disgiunzioni e gerarchia</h2>
+      <!-- 4-step hybrid pipeline strip -->
+      <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-top:12px;">
+        <div class="card" style="padding:9px 12px; border-color:rgba(56,189,248,0.35);">
+          <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--blue); font-weight:700;">1. TBox &amp; SWRL</div>
+          <div style="font-size:0.78rem; color:#cbd5e1; margin-top:2px;">Schema OWL 2 DL e 6 regole modellati in <strong>Prot&eacute;g&eacute; 5.6+</strong></div>
+        </div>
+        <div class="card" style="padding:9px 12px; border-color:rgba(52,211,153,0.35);">
+          <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--green); font-weight:700;">2. Fetch API &amp; SERVICE</div>
+          <div style="font-size:0.78rem; color:#cbd5e1; margin-top:2px;">Download JSON da TMDB, query federata DBpedia e link Wikidata</div>
+        </div>
+        <div class="card" style="padding:9px 12px; border-color:rgba(245,158,11,0.35);">
+          <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--amber); font-weight:700;">3. ETL &rarr; ABox</div>
+          <div style="font-size:0.78rem; color:#cbd5e1; margin-top:2px;"><code>etl.py</code> genera triple, <code>AllDifferent</code> e Named Graph</div>
+        </div>
+        <div class="card" style="padding:9px 12px; border-color:rgba(167,139,250,0.35);">
+          <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--purple); font-weight:700;">4. HermiT &amp; Store</div>
+          <div style="font-size:0.78rem; color:#cbd5e1; margin-top:2px;">Validazione in Prot&eacute;g&eacute; (<code>core.ttl/.owl</code>) e caricamento <code>store.trig</code></div>
+        </div>
       </div>
-      <div class="stage-controls">
-        <button class="btn btn-active" onclick="highlightTax('all', this)">Tutte</button>
-        <button class="btn" onclick="highlightTax('prim', this)">Primitive</button>
-        <button class="btn" onclick="highlightTax('defn', this)">Definite</button>
-        <button class="btn" onclick="highlightTax('swrl', this)">SWRL</button>
+
+      <div class="stat-row" style="margin-top:12px;">
+        <div class="stat-box">
+          <div class="stat-num">14&thinsp;916</div>
+          <div class="stat-lbl">Triple esplicite in core.ttl</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" style="color:var(--amber)">16</div>
+          <div class="stat-lbl">Classi definite OWL 2 DL</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" style="color:var(--purple)">6</div>
+          <div class="stat-lbl">Regole SWRL DL-safe</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" style="color:var(--green)">0</div>
+          <div class="stat-lbl">Inconsistenze con HermiT</div>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <div class="stage-wrap">
-      <div class="svg-box">
-        <svg id="taxSvg" viewBox="0 0 1120 390">
-          <defs>
-            <marker id="arrGray" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-              <path d="M0,1 L7,4 L0,7 Z" fill="#94a3b8"/>
-            </marker>
-            <marker id="arrRed" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-              <path d="M0,1 L7,4 L0,7 Z" fill="#fb7185"/>
-            </marker>
-            <marker id="arrRedRev" markerWidth="8" markerHeight="8" refX="1" refY="4" orient="auto">
-              <path d="M8,1 L1,4 L8,7 Z" fill="#fb7185"/>
-            </marker>
-          </defs>
-
-          <!-- Top root bar -->
-          <g class="tax-prim">
-            <rect x="115" y="10" width="890" height="32" rx="7" fill="#172042" stroke="#475569"/>
-            <text x="560" y="30" text-anchor="middle" fill="#cbd5e1" font-size="12">
-              Altre 8 classi radice disgiunte (owl:AllDisjointClasses): Genere, Tropo, Premio, Paese, Lingua, Studio, Collezione, Fonte
-            </text>
-          </g>
-
-          <!-- Level 1 -->
-          <g class="tax-prim">
-            <rect x="215" y="64" width="160" height="36" rx="8" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.6"/>
-            <text x="295" y="87" text-anchor="middle" fill="#e0f2fe" font-size="13.5" font-weight="600">OperaAudiovisiva</text>
-
-            <rect x="775" y="64" width="140" height="36" rx="8" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.6"/>
-            <text x="845" y="87" text-anchor="middle" fill="#e0f2fe" font-size="13.5" font-weight="600">Persona</text>
-
-            <line x1="382" y1="82" x2="768" y2="82" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="6 4" marker-start="url(#arrRedRev)" marker-end="url(#arrRed)"/>
-            <text x="575" y="75" text-anchor="middle" fill="#fb7185" font-size="11">AllDisjointClasses</text>
-          </g>
-
-          <!-- Level 2 -->
-          <g class="tax-prim">
-            <rect x="45" y="138" width="110" height="34" rx="8" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.5"/>
-            <text x="100" y="160" text-anchor="middle" fill="#e0f2fe" font-size="13" font-weight="600">SerieTV</text>
-
-            <rect x="275" y="138" width="215" height="34" rx="8" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.5"/>
-            <text x="382" y="160" text-anchor="middle" fill="#e0f2fe" font-size="13" font-weight="600">Film (equiv. Movie)</text>
-
-            <!-- Orthogonal fork OperaAudiovisiva -->
-            <path d="M100,138 L100,118 L382,118 L382,138 M295,118 L295,103" fill="none" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#arrGray)"/>
-            <line x1="162" y1="155" x2="268" y2="155" stroke="#fb7185" stroke-width="1.4" stroke-dasharray="5 4" marker-start="url(#arrRedRev)" marker-end="url(#arrRed)"/>
-            <text x="215" y="148" text-anchor="middle" fill="#fb7185" font-size="10.5">disjointUnionOf</text>
-
-            <rect x="705" y="138" width="110" height="34" rx="8" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.5"/>
-            <text x="760" y="160" text-anchor="middle" fill="#e0f2fe" font-size="13" font-weight="600">Regista</text>
-
-            <rect x="945" y="138" width="110" height="34" rx="8" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.5"/>
-            <text x="1000" y="160" text-anchor="middle" fill="#e0f2fe" font-size="13" font-weight="600">Attore</text>
-
-            <path d="M760,138 L760,118 L1000,118 L1000,138 M845,118 L845,103" fill="none" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#arrGray)"/>
-          </g>
-
-          <!-- Level 3 under Film -->
-          <path d="M150,224 L150,202 L550,202 L550,224 M382,224 L382,175" fill="none" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#arrGray)"/>
-
-          <g class="tax-defn">
-            <rect x="26" y="224" width="248" height="128" rx="9" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="2"/>
-            <rect x="30" y="228" width="240" height="120" rx="7" fill="none" stroke="#f59e0b" stroke-opacity="0.45"/>
-            <text x="150" y="247" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="700">Classi definite (soglie e relazioni)</text>
-            <text x="42" y="268" fill="#e2e8f0" font-size="11.2" font-family="Consolas, monospace">AcclaimedFilm, Blockbuster</text>
-            <text x="42" y="286" fill="#e2e8f0" font-size="11.2" font-family="Consolas, monospace">EpicFilm, EnsembleFilm</text>
-            <text x="42" y="304" fill="#e2e8f0" font-size="11.2" font-family="Consolas, monospace">MultiGenreFilm, CollectionFilm</text>
-            <text x="42" y="322" fill="#e2e8f0" font-size="11.2" font-family="Consolas, monospace">AwardedFilm</text>
-            <text x="42" y="340" fill="#fde68a" font-size="10.8" font-family="Consolas, monospace">ProfitableFilm &perp; BoxOfficeFlop</text>
-
-            <rect x="292" y="224" width="182" height="114" rx="9" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="2"/>
-            <rect x="296" y="228" width="174" height="106" rx="7" fill="none" stroke="#f59e0b" stroke-opacity="0.45"/>
-            <text x="383" y="247" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="700">Classi definite (booleane)</text>
-            <text x="306" y="270" fill="#e2e8f0" font-size="11.2" font-family="Consolas, monospace">AcclaimedBlockbuster</text>
-            <text x="306" y="290" fill="#e2e8f0" font-size="11.2" font-family="Consolas, monospace">NotableFilm (or)</text>
-            <text x="306" y="310" fill="#e2e8f0" font-size="11.2" font-family="Consolas, monospace">StandardLengthFilm</text>
-            <text x="306" y="326" fill="#fb7185" font-size="10.5" font-family="Consolas, monospace">(not EpicFilm)</text>
-          </g>
-
-          <g class="tax-swrl">
-            <rect x="492" y="224" width="116" height="52" rx="8" fill="rgba(167,139,250,0.16)" stroke="#a78bfa" stroke-width="1.6"/>
-            <text x="550" y="247" text-anchor="middle" fill="#ede9fe" font-size="12" font-weight="600">PremioFilm</text>
-            <text x="550" y="264" text-anchor="middle" fill="#c4b5fd" font-size="10.5">(SWRL)</text>
-          </g>
-
-          <!-- Level 3 & 4 under Persona -->
-          <path d="M675,232 L675,202 L970,202 L970,232 M785,232 L785,202 M885,232 L885,202 M760,202 L760,175" fill="none" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#arrGray)"/>
-          <line x1="1000" y1="232" x2="1000" y2="175" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#arrGray)"/>
-
-          <g class="tax-defn">
-            <rect x="630" y="232" width="90" height="36" rx="8" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="1.8"/>
-            <text x="675" y="255" text-anchor="middle" fill="#fef3c7" font-size="12" font-weight="600">Auteur</text>
-
-            <rect x="730" y="232" width="114" height="36" rx="8" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="1.8"/>
-            <text x="787" y="255" text-anchor="middle" fill="#fef3c7" font-size="11.5" font-weight="600">VeteranDirector</text>
-
-            <rect x="945" y="232" width="112" height="36" rx="8" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="1.8"/>
-            <text x="1001" y="255" text-anchor="middle" fill="#fef3c7" font-size="12" font-weight="600">RegistaAttore</text>
-
-            <rect x="732" y="314" width="112" height="36" rx="8" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="1.8"/>
-            <text x="788" y="337" text-anchor="middle" fill="#fef3c7" font-size="12" font-weight="600">VeteranAuteur</text>
-            <line x1="787" y1="314" x2="787" y2="271" stroke="#94a3b8" stroke-width="1.3" marker-end="url(#arrGray)"/>
-            <line x1="752" y1="314" x2="695" y2="271" stroke="#94a3b8" stroke-width="1.3" marker-end="url(#arrGray)"/>
-          </g>
-
-          <g class="tax-swrl">
-            <rect x="854" y="232" width="84" height="44" rx="8" fill="rgba(167,139,250,0.16)" stroke="#a78bfa" stroke-width="1.5"/>
-            <text x="896" y="251" text-anchor="middle" fill="#ede9fe" font-size="10.8" font-weight="600">SequelDir.</text>
-            <text x="896" y="266" text-anchor="middle" fill="#c4b5fd" font-size="10">(SWRL)</text>
-
-            <rect x="615" y="314" width="106" height="44" rx="8" fill="rgba(167,139,250,0.16)" stroke="#a78bfa" stroke-width="1.5"/>
-            <text x="668" y="333" text-anchor="middle" fill="#ede9fe" font-size="11" font-weight="600">VersatileAuteur</text>
-            <text x="668" y="348" text-anchor="middle" fill="#c4b5fd" font-size="10">(SWRL)</text>
-            <line x1="668" y1="314" x2="668" y2="271" stroke="#94a3b8" stroke-width="1.3" marker-end="url(#arrGray)"/>
-
-            <rect x="942" y="314" width="118" height="44" rx="8" fill="rgba(167,139,250,0.16)" stroke="#a78bfa" stroke-width="1.5"/>
-            <text x="1001" y="333" text-anchor="middle" fill="#ede9fe" font-size="11" font-weight="600">AutoreInterprete</text>
-            <text x="1001" y="348" text-anchor="middle" fill="#c4b5fd" font-size="10">(SWRL stesso film)</text>
-            <line x1="1001" y1="314" x2="1001" y2="271" stroke="#94a3b8" stroke-width="1.3" marker-end="url(#arrGray)"/>
-          </g>
-        </svg>
-      </div>
-      <div class="stage-caption" id="taxCaption">
-        Classi primitive (<code>rdfs:subClassOf</code>, azzurro): condizioni solo necessarie, gli individui vanno dichiarati. Classi definite (<code>owl:equivalentClass</code>, ambra): HermiT classifica gli individui in automatico.
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== SLIDE 4: LE 16 CLASSI DEFINITE ==================== -->
-  <section class="slide" data-title="16 Classi Definite">
-    <div class="slide-header">
-      <div>
-        <div class="kicker">2.2 Classi definite in Prot&eacute;g&eacute;</div>
-        <h2>Le 16 classi definite (sintassi Manchester)</h2>
-      </div>
-      <span class="pill pill-amber">0 assegnazioni manuali in ABox</span>
-    </div>
-
-    <div class="dc-filters">
-      <button class="btn btn-active" onclick="filterDC('all', this)">Tutte (16)</button>
-      <button class="btn" onclick="filterDC('dt', this)">Soglie numeriche / Datatype (7)</button>
-      <button class="btn" onclick="filterDC('rel', this)">Esistenziali, inverse &amp; hasValue (3)</button>
-      <button class="btn" onclick="filterDC('card', this)">Cardinalit&agrave; &amp; AllDifferent (1)</button>
-      <button class="btn" onclick="filterDC('bool', this)">Booleane: and / or / not (5)</button>
-    </div>
-
-    <div class="dc-grid" id="dcGrid">
-      <div class="dc-item" data-cat="dt"><div class="dc-name">AcclaimedFilm <span class="dc-count">48</span></div><div class="dc-expr">Film and (voteAverage some decimal[&gt;= 7.5])</div></div>
-      <div class="dc-item" data-cat="dt"><div class="dc-name">Blockbuster <span class="dc-count">17</span></div><div class="dc-expr">Film and (revenue some integer[&gt;= 500M])</div></div>
-      <div class="dc-item" data-cat="dt"><div class="dc-name">EpicFilm <span class="dc-count">16</span></div><div class="dc-expr">Film and (runtime some integer[&gt;= 150])</div></div>
-      <div class="dc-item" data-cat="dt"><div class="dc-name">EnsembleFilm <span class="dc-count">97</span></div><div class="dc-expr">Film and (castSize some integer[&gt;= 7])</div></div>
-      <div class="dc-item" data-cat="dt"><div class="dc-name">ProfitableFilm <span class="dc-count">41</span></div><div class="dc-expr">Film and (roi some decimal[&gt;= 2.0])</div></div>
-      <div class="dc-item" data-cat="dt"><div class="dc-name">BoxOfficeFlop <span class="dc-count">10</span></div><div class="dc-expr">Film and (budget &gt;= 20M) and (0.0 &lt; roi &lt; 1.0)</div></div>
-      <div class="dc-item" data-cat="dt"><div class="dc-name">VeteranDirector <span class="dc-count">29</span></div><div class="dc-expr">Regista and (birthYear some integer[&lt;= 1975])</div></div>
-      <div class="dc-item" data-cat="rel"><div class="dc-name">CollectionFilm <span class="dc-count">24</span></div><div class="dc-expr">Film and (partOfCollection some Collezione)</div></div>
-      <div class="dc-item" data-cat="rel"><div class="dc-name">Auteur <span class="dc-count">64</span></div><div class="dc-expr">Regista and (directorOf some AcclaimedFilm)</div></div>
-      <div class="dc-item" data-cat="rel"><div class="dc-name">AwardedFilm <span class="dc-count">2</span></div><div class="dc-expr">Film and (awardCode value "OSCAR_BEST_PICTURE")</div></div>
-      <div class="dc-item" data-cat="card"><div class="dc-name">MultiGenreFilm <span class="dc-count">61</span></div><div class="dc-expr">Film and (hasGenre min 3 Genere)</div></div>
-      <div class="dc-item" data-cat="bool"><div class="dc-name">AcclaimedBlockbuster <span class="dc-count">16</span></div><div class="dc-expr">AcclaimedFilm and Blockbuster</div></div>
-      <div class="dc-item" data-cat="bool"><div class="dc-name">RegistaAttore <span class="dc-count">7</span></div><div class="dc-expr">Regista and Attore</div></div>
-      <div class="dc-item" data-cat="bool"><div class="dc-name">VeteranAuteur <span class="dc-count">18</span></div><div class="dc-expr">Auteur and VeteranDirector</div></div>
-      <div class="dc-item" data-cat="bool"><div class="dc-name">NotableFilm <span class="dc-count">49</span></div><div class="dc-expr">AcclaimedFilm or AwardedFilm or Blockbuster</div></div>
-      <div class="dc-item" data-cat="bool"><div class="dc-name">StandardLengthFilm <span class="dc-count">83</span></div><div class="dc-expr">Film and (not EpicFilm)</div></div>
-    </div>
-
-    <div class="stage-caption" style="margin-top: 12px; flex: 0;">
-      Nota tecnica su HermiT: <code>releaseYear</code> e <code>birthYear</code> usano <code>xsd:integer</code> (e le date complete <code>xsd:string</code>) perch&eacute; <code>xsd:date</code> e <code>xsd:gYear</code> non rientrano nella OWL 2 Datatype Map supportata da HermiT.
-    </div>
-  </section>
-
-  <!-- ==================== SLIDE 5: ANIMAZIONE INFERENZA OWL ==================== -->
-  <section class="slide" data-title="Animazione Inferenza OWL">
-    <div class="slide-header">
-      <div>
-        <div class="kicker">3. Demo animata &middot; Reasoning OWL 2 DL</div>
-        <h2>Come HermiT inferisce classi e propriet&agrave; su <em>Inception</em> e Nolan</h2>
-      </div>
-      <span class="pill pill-amber" id="owlStepBadge">Passo 0 / 5</span>
-    </div>
-
-    <div class="stage-wrap">
-      <div class="stage-bar">
+    <!-- ==================== SLIDE 3: CLASSI PRIMITIVE E TASSONOMIA ==================== -->
+    <section class="slide" data-title="Tassonomia TBox">
+      <div class="slide-header">
+        <div>
+          <div class="kicker">2. Architettura TBox</div>
+          <h2>Classi primitive, disgiunzioni e gerarchia</h2>
+        </div>
         <div class="stage-controls">
-          <button class="btn btn-primary" onclick="playOwlAnim()">Avvia animazione</button>
-          <button class="btn" onclick="nextOwlStep()">Passo successivo &rarr;</button>
-          <button class="btn" onclick="resetOwlAnim()">Reset</button>
-        </div>
-        <div class="stage-caption" id="owlCaption">
-          Stato iniziale (ABox): solo fatti espliciti da TMDB e DBpedia. Premi "Avvia animazione" o "Passo successivo" per vedere cosa deduce HermiT.
+          <button class="btn btn-active" onclick="highlightTax('all', this)">Tutte</button>
+          <button class="btn" onclick="highlightTax('prim', this)">Primitive</button>
+          <button class="btn" onclick="highlightTax('defn', this)">Definite</button>
+          <button class="btn" onclick="highlightTax('swrl', this)">SWRL</button>
         </div>
       </div>
 
-      <div class="svg-box">
-        <svg viewBox="0 0 1120 385">
-          <defs>
-            <marker id="mSlate" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#94a3b8"/></marker>
-            <marker id="mAmber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#f59e0b"/></marker>
-            <marker id="mPurple" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#a78bfa"/></marker>
-          </defs>
+      <div class="stage-wrap">
+        <div class="svg-box">
+          <svg id="taxSvg" viewBox="0 0 1120 390">
+            <svg id="taxSvg" viewBox="16 4 1054 362">
+              <defs>
+                <marker id="arrGray" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                  <path d="M0,1 L7,4 L0,7 Z" fill="#94a3b8" />
+                </marker>
+                <marker id="arrRed" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                  <path d="M0,1 L7,4 L0,7 Z" fill="#fb7185" />
+                </marker>
+                <marker id="arrRedRev" markerWidth="8" markerHeight="8" refX="1" refY="4" orient="auto">
+                  <path d="M8,1 L1,4 L8,7 Z" fill="#fb7185" />
+                </marker>
+              </defs>
 
-          <!-- STEP 0: Explicit ABox nodes & edges -->
-          <rect x="115" y="180" width="275" height="62" rx="10" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.8"/>
-          <text x="252" y="205" text-anchor="middle" fill="#e0f2fe" font-size="14" font-weight="700">ct:TMDB27205 (Inception)</text>
-          <text x="252" y="226" text-anchor="middle" fill="#93c5fd" font-size="11.5">Film &middot; voto 8.37 &middot; incasso 839M &middot; 148 min</text>
+              <!-- Top root bar -->
+              <g class="tax-prim">
+                <rect x="115" y="10" width="890" height="32" rx="7" fill="#172042" stroke="#475569" />
+                <text x="560" y="30" text-anchor="middle" fill="#cbd5e1" font-size="12">
+                  Altre 8 classi radice disgiunte (owl:AllDisjointClasses): Genere, Tropo, Premio, Paese, Lingua,
+                  Studio, Collezione, Fonte
+                </text>
+              </g>
 
-          <rect x="570" y="180" width="225" height="62" rx="10" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.8"/>
-          <text x="682" y="205" text-anchor="middle" fill="#e0f2fe" font-size="14" font-weight="700">ct:ChristopherNolan</text>
-          <text x="682" y="226" text-anchor="middle" fill="#93c5fd" font-size="11.5">Regista &middot; birthYear 1970</text>
+              <!-- Level 1 -->
+              <g class="tax-prim">
+                <rect x="215" y="64" width="160" height="36" rx="8" fill="rgba(56,189,248,0.16)" stroke="#38bdf8"
+                  stroke-width="1.6" />
+                <text x="295" y="87" text-anchor="middle" fill="#e0f2fe" font-size="13.5"
+                  font-weight="600">OperaAudiovisiva</text>
 
-          <ellipse cx="995" cy="211" rx="100" ry="28" fill="rgba(52,211,153,0.14)" stroke="#34d399" stroke-width="1.6"/>
-          <text x="995" y="208" text-anchor="middle" fill="#d1fae5" font-size="12" font-weight="600">dbr:Christopher_Nolan</text>
-          <text x="995" y="224" text-anchor="middle" fill="#6ee7b7" font-size="10.5">(DBpedia)</text>
+                <rect x="775" y="64" width="140" height="36" rx="8" fill="rgba(56,189,248,0.16)" stroke="#38bdf8"
+                  stroke-width="1.6" />
+                <text x="845" y="87" text-anchor="middle" fill="#e0f2fe" font-size="13.5"
+                  font-weight="600">Persona</text>
 
-          <rect x="85" y="314" width="150" height="36" rx="8" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.4"/>
-          <text x="160" y="337" text-anchor="middle" fill="#e0f2fe" font-size="12.5">ct:ScienceFiction</text>
+                <line x1="382" y1="82" x2="768" y2="82" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="6 4"
+                  marker-start="url(#arrRedRev)" marker-end="url(#arrRed)" />
+                <text x="575" y="75" text-anchor="middle" fill="#fb7185" font-size="11">AllDisjointClasses</text>
+              </g>
 
-          <rect x="370" y="314" width="175" height="36" rx="8" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.4"/>
-          <text x="457" y="337" text-anchor="middle" fill="#e0f2fe" font-size="12.5">ct:SpeculativeFiction</text>
+              <!-- Level 2 -->
+              <g class="tax-prim">
+                <rect x="45" y="138" width="110" height="34" rx="8" fill="rgba(56,189,248,0.16)" stroke="#38bdf8"
+                  stroke-width="1.5" />
+                <text x="100" y="160" text-anchor="middle" fill="#e0f2fe" font-size="13"
+                  font-weight="600">SerieTV</text>
 
-          <!-- Explicit arrows -->
-          <path d="M392,199 Q480,175 566,199" fill="none" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#mSlate)"/>
-          <text x="480" y="180" text-anchor="middle" fill="#cbd5e1" font-size="11.5" font-family="Consolas, monospace">directedBy</text>
+                <rect x="275" y="138" width="215" height="34" rx="8" fill="rgba(56,189,248,0.16)" stroke="#38bdf8"
+                  stroke-width="1.5" />
+                <text x="382" y="160" text-anchor="middle" fill="#e0f2fe" font-size="13" font-weight="600">Film (equiv.
+                  Movie)</text>
 
-          <line x1="892" y1="211" x2="799" y2="211" stroke="#34d399" stroke-width="1.7" marker-end="url(#mSlate)"/>
-          <text x="845" y="202" text-anchor="middle" fill="#6ee7b7" font-size="11" font-family="Consolas, monospace">owl:sameAs</text>
+                <!-- Orthogonal fork OperaAudiovisiva -->
+                <path d="M100,138 L100,118 L382,118 L382,138 M295,118 L295,103" fill="none" stroke="#94a3b8"
+                  stroke-width="1.4" marker-end="url(#arrGray)" />
+                <line x1="162" y1="155" x2="268" y2="155" stroke="#fb7185" stroke-width="1.4" stroke-dasharray="5 4"
+                  marker-start="url(#arrRedRev)" marker-end="url(#arrRed)" />
+                <text x="215" y="148" text-anchor="middle" fill="#fb7185" font-size="10.5">disjointUnionOf</text>
 
-          <line x1="185" y1="242" x2="165" y2="310" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#mSlate)"/>
-          <text x="142" y="282" text-anchor="middle" fill="#cbd5e1" font-size="11" font-family="Consolas, monospace">hasGenre</text>
+                <rect x="705" y="138" width="110" height="34" rx="8" fill="rgba(56,189,248,0.16)" stroke="#38bdf8"
+                  stroke-width="1.5" />
+                <text x="760" y="160" text-anchor="middle" fill="#e0f2fe" font-size="13"
+                  font-weight="600">Regista</text>
 
-          <line x1="235" y1="332" x2="366" y2="332" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#mSlate)"/>
-          <text x="300" y="350" text-anchor="middle" fill="#cbd5e1" font-size="11" font-family="Consolas, monospace">subGenreOf</text>
+                <rect x="945" y="138" width="110" height="34" rx="8" fill="rgba(56,189,248,0.16)" stroke="#38bdf8"
+                  stroke-width="1.5" />
+                <text x="1000" y="160" text-anchor="middle" fill="#e0f2fe" font-size="13"
+                  font-weight="600">Attore</text>
 
-          <!-- STEP 1: Datatype restrictions on Inception -->
-          <g class="inf-edge" data-owl-step="1">
-            <line x1="155" y1="180" x2="108" y2="128" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#mAmber)"/>
-            <line x1="252" y1="180" x2="252" y2="128" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#mAmber)"/>
-            <line x1="345" y1="180" x2="395" y2="128" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#mAmber)"/>
-          </g>
-          <g class="inf-node" data-owl-step="1">
-            <rect x="20" y="88" width="154" height="36" rx="8" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="2"/>
-            <text x="97" y="111" text-anchor="middle" fill="#fef3c7" font-size="12" font-weight="700">StandardLengthFilm</text>
+                <path d="M760,138 L760,118 L1000,118 L1000,138 M845,118 L845,103" fill="none" stroke="#94a3b8"
+                  stroke-width="1.4" marker-end="url(#arrGray)" />
+              </g>
 
-            <rect x="190" y="88" width="126" height="36" rx="8" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="2"/>
-            <text x="253" y="111" text-anchor="middle" fill="#fef3c7" font-size="12" font-weight="700">AcclaimedFilm</text>
+              <!-- Level 3 under Film -->
+              <path d="M150,224 L150,202 L550,202 L550,224 M382,224 L382,175" fill="none" stroke="#94a3b8"
+                stroke-width="1.4" marker-end="url(#arrGray)" />
 
-            <rect x="334" y="88" width="122" height="36" rx="8" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="2"/>
-            <text x="395" y="111" text-anchor="middle" fill="#fef3c7" font-size="12" font-weight="700">Blockbuster</text>
-          </g>
+              <g class="tax-defn">
+                <rect x="26" y="224" width="248" height="128" rx="9" fill="rgba(245,158,11,0.12)" stroke="#f59e0b"
+                  stroke-width="2" />
+                <rect x="30" y="228" width="240" height="120" rx="7" fill="none" stroke="#f59e0b"
+                  stroke-opacity="0.45" />
+                <text x="150" y="247" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="700">Classi
+                  definite (soglie e relazioni)</text>
+                <text x="42" y="268" fill="#e2e8f0" font-size="11.2" font-family="Consolas, monospace">AcclaimedFilm,
+                  Blockbuster</text>
+                <text x="42" y="286" fill="#e2e8f0" font-size="11.2" font-family="Consolas, monospace">EpicFilm,
+                  EnsembleFilm</text>
+                <text x="42" y="304" fill="#e2e8f0" font-size="11.2" font-family="Consolas, monospace">MultiGenreFilm,
+                  CollectionFilm</text>
+                <text x="42" y="322" fill="#e2e8f0" font-size="11.2"
+                  font-family="Consolas, monospace">AwardedFilm</text>
+                <text x="42" y="340" fill="#fde68a" font-size="10.8" font-family="Consolas, monospace">ProfitableFilm
+                  &perp; BoxOfficeFlop</text>
 
-          <!-- STEP 2: Intersection AcclaimedBlockbuster -->
-          <g class="inf-edge" data-owl-step="2">
-            <line x1="265" y1="88" x2="298" y2="54" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#mAmber)"/>
-            <line x1="382" y1="88" x2="352" y2="54" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#mAmber)"/>
-          </g>
-          <g class="inf-node pulse-glow" data-owl-step="2">
-            <rect x="235" y="14" width="180" height="36" rx="8" fill="rgba(245,158,11,0.24)" stroke="#fbbf24" stroke-width="2.2"/>
-            <text x="325" y="37" text-anchor="middle" fill="#fffbeb" font-size="12.5" font-weight="700">AcclaimedBlockbuster</text>
-          </g>
+                <rect x="292" y="224" width="182" height="114" rx="9" fill="rgba(245,158,11,0.12)" stroke="#f59e0b"
+                  stroke-width="2" />
+                <rect x="296" y="228" width="174" height="106" rx="7" fill="none" stroke="#f59e0b"
+                  stroke-opacity="0.45" />
+                <text x="383" y="247" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="700">Classi
+                  definite (booleane)</text>
+                <text x="306" y="270" fill="#e2e8f0" font-size="11.2"
+                  font-family="Consolas, monospace">AcclaimedBlockbuster</text>
+                <text x="306" y="290" fill="#e2e8f0" font-size="11.2" font-family="Consolas, monospace">NotableFilm
+                  (or)</text>
+                <text x="306" y="310" fill="#e2e8f0" font-size="11.2"
+                  font-family="Consolas, monospace">StandardLengthFilm</text>
+                <text x="306" y="326" fill="#fb7185" font-size="10.5" font-family="Consolas, monospace">(not
+                  EpicFilm)</text>
+              </g>
 
-          <!-- STEP 3: Inverse directorOf + Auteur -->
-          <g class="inf-edge" data-owl-step="3">
-            <path d="M568,225 Q480,250 394,225" fill="none" stroke="#a78bfa" stroke-width="2" marker-end="url(#mPurple)"/>
-            <text x="480" y="256" text-anchor="middle" fill="#c4b5fd" font-size="11.5" font-family="Consolas, monospace">directorOf (inversa)</text>
-            <line x1="635" y1="180" x2="600" y2="128" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#mAmber)"/>
-          </g>
-          <g class="inf-node" data-owl-step="3">
-            <rect x="540" y="88" width="112" height="36" rx="8" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="2"/>
-            <text x="596" y="111" text-anchor="middle" fill="#fef3c7" font-size="12.5" font-weight="700">Auteur</text>
-          </g>
+              <g class="tax-swrl">
+                <rect x="488" y="224" width="124" height="72" rx="8" fill="rgba(167,139,250,0.16)" stroke="#a78bfa"
+                  stroke-width="1.6" />
+                <text x="550" y="244" text-anchor="middle" fill="#ede9fe" font-size="12"
+                  font-weight="600">PremioFilm</text>
+                <text x="550" y="259" text-anchor="middle" fill="#c4b5fd" font-size="9.2">Film corale acclamato</text>
+                <text x="550" y="272" text-anchor="middle" fill="#c4b5fd" font-size="9.2">e profittevole</text>
+                <text x="550" y="287" text-anchor="middle" fill="#a78bfa" font-size="9.5">(SWRL)</text>
+              </g>
 
-          <!-- STEP 4: Cross-source DBpedia -> VeteranDirector -> VeteranAuteur -->
-          <g class="inf-edge" data-owl-step="4">
-            <line x1="725" y1="180" x2="758" y2="128" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#mAmber)"/>
-            <line x1="615" y1="88" x2="652" y2="54" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#mAmber)"/>
-            <line x1="742" y1="88" x2="708" y2="54" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#mAmber)"/>
-          </g>
-          <g class="inf-node" data-owl-step="4">
-            <rect x="692" y="88" width="136" height="36" rx="8" fill="rgba(52,211,153,0.16)" stroke="#34d399" stroke-width="2"/>
-            <text x="760" y="111" text-anchor="middle" fill="#d1fae5" font-size="12" font-weight="700">VeteranDirector</text>
+              <!-- Level 3 & 4 under Persona -->
+              <path d="M675,232 L675,202 L970,202 L970,232 M785,232 L785,202 M885,232 L885,202 M760,202 L760,175"
+                fill="none" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#arrGray)" />
+              <line x1="1000" y1="232" x2="1000" y2="175" stroke="#94a3b8" stroke-width="1.4"
+                marker-end="url(#arrGray)" />
 
-            <rect x="606" y="14" width="150" height="36" rx="8" fill="rgba(245,158,11,0.24)" stroke="#fbbf24" stroke-width="2.2" class="pulse-glow"/>
-            <text x="681" y="37" text-anchor="middle" fill="#fffbeb" font-size="12.5" font-weight="700">VeteranAuteur</text>
-          </g>
+              <g class="tax-defn">
+                <rect x="630" y="232" width="90" height="36" rx="8" fill="rgba(245,158,11,0.14)" stroke="#f59e0b"
+                  stroke-width="1.8" />
+                <text x="675" y="255" text-anchor="middle" fill="#fef3c7" font-size="12" font-weight="600">Auteur</text>
 
-          <!-- STEP 5: Property chain hasAncestorGenre -->
-          <g class="inf-edge" data-owl-step="5">
-            <path d="M295,244 Q375,275 435,310" fill="none" stroke="#a78bfa" stroke-width="2.1" marker-end="url(#mPurple)"/>
-            <text x="415" y="286" text-anchor="middle" fill="#c4b5fd" font-size="11.5" font-family="Consolas, monospace">hasAncestorGenre (chain)</text>
-          </g>
-        </svg>
+                <rect x="730" y="232" width="114" height="36" rx="8" fill="rgba(245,158,11,0.14)" stroke="#f59e0b"
+                  stroke-width="1.8" />
+                <text x="787" y="255" text-anchor="middle" fill="#fef3c7" font-size="11.5"
+                  font-weight="600">VeteranDirector</text>
+
+                <rect x="945" y="232" width="112" height="36" rx="8" fill="rgba(245,158,11,0.14)" stroke="#f59e0b"
+                  stroke-width="1.8" />
+                <text x="1001" y="255" text-anchor="middle" fill="#fef3c7" font-size="12"
+                  font-weight="600">RegistaAttore</text>
+
+                <rect x="732" y="314" width="112" height="36" rx="8" fill="rgba(245,158,11,0.14)" stroke="#f59e0b"
+                  stroke-width="1.8" />
+                <text x="788" y="337" text-anchor="middle" fill="#fef3c7" font-size="12"
+                  font-weight="600">VeteranAuteur</text>
+                <line x1="787" y1="314" x2="787" y2="271" stroke="#94a3b8" stroke-width="1.3"
+                  marker-end="url(#arrGray)" />
+                <line x1="752" y1="314" x2="695" y2="271" stroke="#94a3b8" stroke-width="1.3"
+                  marker-end="url(#arrGray)" />
+              </g>
+
+              <g class="tax-swrl">
+                <rect x="854" y="232" width="84" height="44" rx="8" fill="rgba(167,139,250,0.16)" stroke="#a78bfa"
+                  stroke-width="1.5" />
+                <text x="896" y="251" text-anchor="middle" fill="#ede9fe" font-size="10.8"
+                  font-weight="600">SequelDir.</text>
+                <text x="896" y="266" text-anchor="middle" fill="#c4b5fd" font-size="10">(SWRL)</text>
+
+                <rect x="615" y="314" width="106" height="44" rx="8" fill="rgba(167,139,250,0.16)" stroke="#a78bfa"
+                  stroke-width="1.5" />
+                <text x="668" y="333" text-anchor="middle" fill="#ede9fe" font-size="11"
+                  font-weight="600">VersatileAuteur</text>
+                <text x="668" y="348" text-anchor="middle" fill="#c4b5fd" font-size="10">(SWRL)</text>
+                <line x1="668" y1="314" x2="668" y2="271" stroke="#94a3b8" stroke-width="1.3"
+                  marker-end="url(#arrGray)" />
+
+                <rect x="942" y="314" width="118" height="44" rx="8" fill="rgba(167,139,250,0.16)" stroke="#a78bfa"
+                  stroke-width="1.5" />
+                <text x="1001" y="333" text-anchor="middle" fill="#ede9fe" font-size="11"
+                  font-weight="600">AutoreInterprete</text>
+                <text x="1001" y="348" text-anchor="middle" fill="#c4b5fd" font-size="10">(SWRL stesso film)</text>
+                <line x1="1001" y1="314" x2="1001" y2="271" stroke="#94a3b8" stroke-width="1.3"
+                  marker-end="url(#arrGray)" />
+              </g>
+            </svg>
+        </div>
+        <div class="stage-caption" id="taxCaption">
+          Classi primitive (<code>rdfs:subClassOf</code>, azzurro): condizioni solo necessarie, gli individui vanno
+          dichiarati. Classi definite (<code>owl:equivalentClass</code>, ambra): HermiT classifica gli individui in
+          automatico.
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ==================== SLIDE 6: OWA & NO-UNA INTERATTIVE ==================== -->
-  <section class="slide" data-title="OWA e No-UNA">
-    <div class="slide-header">
-      <div>
-        <div class="kicker">3.2 Principi del Semantic Web dal vivo</div>
-        <h2>Open World Assumption e Non-Unique Naming Assumption</h2>
+    <!-- ==================== SLIDE 4: LE 16 CLASSI DEFINITE ==================== -->
+    <section class="slide" data-title="16 Classi Definite">
+      <div class="slide-header">
+        <div>
+          <div class="kicker">2.2 Classi definite in Prot&eacute;g&eacute;</div>
+          <h2>Le 16 classi definite</h2>
+        </div>
+        <span class="pill pill-amber">0 assegnazioni manuali in ABox</span>
       </div>
-      <span class="pill pill-red">Dimostrazione su dati reali</span>
-    </div>
 
-    <div class="grid-2">
-      <!-- Left: OWA Demo -->
-      <div class="card card-amber" style="display:flex; flex-direction:column;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <h3>1. OWA su <code>StandardLengthFilm</code></h3>
-          <div style="display:flex; gap:6px;">
-            <button class="btn btn-primary" onclick="runOwaDemo()">Avvia HermiT</button>
-            <button class="btn" onclick="resetOwaDemo()">Reset</button>
+      <div class="dc-filters">
+        <button class="btn btn-active" onclick="filterDC('all', this)">Tutte (16)</button>
+        <button class="btn" onclick="filterDC('dt', this)">Soglie numeriche / Datatype (7)</button>
+        <button class="btn" onclick="filterDC('rel', this)">Esistenziali, inverse &amp; hasValue (3)</button>
+        <button class="btn" onclick="filterDC('card', this)">Cardinalit&agrave; &amp; AllDifferent (1)</button>
+        <button class="btn" onclick="filterDC('bool', this)">Booleane: and / or / not (5)</button>
+      </div>
+
+      <div class="dc-grid" id="dcGrid">
+        <div class="dc-item" data-cat="dt">
+          <div class="dc-name">AcclaimedFilm <span class="dc-count">48</span></div>
+          <div class="dc-expr">Film and (voteAverage some decimal[&gt;= 7.5])</div>
+        </div>
+        <div class="dc-item" data-cat="dt">
+          <div class="dc-name">Blockbuster <span class="dc-count">17</span></div>
+          <div class="dc-expr">Film and (revenue some integer[&gt;= 500M])</div>
+        </div>
+        <div class="dc-item" data-cat="dt">
+          <div class="dc-name">EpicFilm <span class="dc-count">16</span></div>
+          <div class="dc-expr">Film and (runtime some integer[&gt;= 150])</div>
+        </div>
+        <div class="dc-item" data-cat="dt">
+          <div class="dc-name">EnsembleFilm <span class="dc-count">97</span></div>
+          <div class="dc-expr">Film and (castSize some integer[&gt;= 7])</div>
+        </div>
+        <div class="dc-item" data-cat="dt">
+          <div class="dc-name">ProfitableFilm <span class="dc-count">41</span></div>
+          <div class="dc-expr">Film and (roi some decimal[&gt;= 2.0])</div>
+        </div>
+        <div class="dc-item" data-cat="dt">
+          <div class="dc-name">BoxOfficeFlop <span class="dc-count">10</span></div>
+          <div class="dc-expr">Film and (budget &gt;= 20M) and (0.0 &lt; roi &lt; 1.0)</div>
+        </div>
+        <div class="dc-item" data-cat="dt">
+          <div class="dc-name">VeteranDirector <span class="dc-count">29</span></div>
+          <div class="dc-expr">Regista and (birthYear some integer[&lt;= 1975])</div>
+        </div>
+        <div class="dc-item" data-cat="rel">
+          <div class="dc-name">CollectionFilm <span class="dc-count">24</span></div>
+          <div class="dc-expr">Film and (partOfCollection some Collezione)</div>
+        </div>
+        <div class="dc-item" data-cat="rel">
+          <div class="dc-name">Auteur <span class="dc-count">64</span></div>
+          <div class="dc-expr">Regista and (directorOf some AcclaimedFilm)</div>
+        </div>
+        <div class="dc-item" data-cat="rel">
+          <div class="dc-name">AwardedFilm <span class="dc-count">2</span></div>
+          <div class="dc-expr">Film and (awardCode value "OSCAR_BEST_PICTURE")</div>
+        </div>
+        <div class="dc-item" data-cat="card">
+          <div class="dc-name">MultiGenreFilm <span class="dc-count">61</span></div>
+          <div class="dc-expr">Film and (hasGenre min 3 Genere)</div>
+        </div>
+        <div class="dc-item" data-cat="bool">
+          <div class="dc-name">AcclaimedBlockbuster <span class="dc-count">16</span></div>
+          <div class="dc-expr">AcclaimedFilm and Blockbuster</div>
+        </div>
+        <div class="dc-item" data-cat="bool">
+          <div class="dc-name">RegistaAttore <span class="dc-count">7</span></div>
+          <div class="dc-expr">Regista and Attore</div>
+        </div>
+        <div class="dc-item" data-cat="bool">
+          <div class="dc-name">VeteranAuteur <span class="dc-count">18</span></div>
+          <div class="dc-expr">Auteur and VeteranDirector</div>
+        </div>
+        <div class="dc-item" data-cat="bool">
+          <div class="dc-name">NotableFilm <span class="dc-count">49</span></div>
+          <div class="dc-expr">AcclaimedFilm or AwardedFilm or Blockbuster</div>
+        </div>
+        <div class="dc-item" data-cat="bool">
+          <div class="dc-name">StandardLengthFilm <span class="dc-count">83</span></div>
+          <div class="dc-expr">Film and (not EpicFilm)</div>
+        </div>
+      </div>
+
+      <div class="stage-caption" style="margin-top: 12px; flex: 0;">
+        Nota tecnica su HermiT: <code>releaseYear</code> e <code>birthYear</code> usano <code>xsd:integer</code> (e le
+        date complete <code>xsd:string</code>) perch&eacute; <code>xsd:date</code> e <code>xsd:gYear</code> non
+        rientrano nella OWL 2 Datatype Map supportata da HermiT.
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 6: OWA & NO-UNA INTERATTIVE ==================== -->
+    <section class="slide" data-title="OWA e No-UNA">
+      <div class="slide-header">
+        <div>
+          <div class="kicker">3.2 Principi del Semantic Web dal vivo</div>
+          <h2>Open World Assumption e Non-Unique Naming Assumption</h2>
+        </div>
+        <span class="pill pill-red">Dimostrazione su dati reali</span>
+      </div>
+
+      <div class="grid-2">
+        <!-- Left: OWA Static Classification Table -->
+        <div class="card card-amber" style="display:flex; flex-direction:column;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <h3>1. OWA su <code>StandardLengthFilm</code></h3>
+            <span class="pill pill-amber">16 + 83 + 1 = 100 film</span>
+          </div>
+          <p style="font-size:0.84rem;">
+            <code>StandardLengthFilm &equiv; Film and (not EpicFilm)</code>, con <code>runtime</code>
+            <code>FunctionalProperty</code> (al massimo 1 durata per film).
+          </p>
+
+          <div class="owa-buckets" style="flex:1; margin-top:8px;">
+            <div class="bucket lit-amber" id="bEpic">
+              <div class="bucket-title" style="color:var(--amber)">EpicFilm (&ge; 150m)</div>
+              <div style="font-size:0.7rem; color:var(--muted); text-align:center;">16 film nel corpus</div>
+              <div class="owa-list">
+                <div class="owa-row"><span class="owa-title">Avatar: Fuoco e cenere</span><span
+                    class="owa-rt">198m</span></div>
+                <div class="owa-row"><span class="owa-title">Avengers: Endgame</span><span class="owa-rt">181m</span>
+                </div>
+                <div class="owa-row"><span class="owa-title">Odissea</span><span class="owa-rt">173m</span></div>
+                <div class="owa-row"><span class="owa-title">Interstellar</span><span class="owa-rt">169m</span></div>
+                <div class="owa-row"><span class="owa-title">Dune - Parte due</span><span class="owa-rt">167m</span>
+                </div>
+                <div class="owa-row"><span class="owa-title">Avengers: Doomsday</span><span class="owa-rt">165m</span>
+                </div>
+                <div class="owa-row"><span class="owa-title">Hunger Games - L'alba...</span><span
+                    class="owa-rt">159m</span></div>
+                <div class="owa-row"><span class="owa-title">Project Hail Mary</span><span class="owa-rt">157m</span>
+                </div>
+                <div class="owa-row"><span class="owa-title">Demon Slayer: Castello...</span><span
+                    class="owa-rt">156m</span></div>
+                <div class="owa-row"><span class="owa-title">Il cavaliere oscuro</span><span class="owa-rt">152m</span>
+                </div>
+                <div class="owa-more">+ altri 6 film</div>
+              </div>
+            </div>
+
+            <div class="bucket lit-blue" id="bStd">
+              <div class="bucket-title" style="color:var(--blue)">StandardLengthFilm</div>
+              <div style="font-size:0.7rem; color:var(--muted); text-align:center;">83 film nel corpus</div>
+              <div class="owa-list">
+                <div class="owa-row"><span class="owa-title">Avengers: Infinity War</span><span
+                    class="owa-rt">149m</span></div>
+                <div class="owa-row"><span class="owa-title">Inception</span><span class="owa-rt">148m</span></div>
+                <div class="owa-row"><span class="owa-title">Disclosure Day</span><span class="owa-rt">146m</span></div>
+                <div class="owa-row"><span class="owa-title">Hunger Games: La ragazza...</span><span
+                    class="owa-rt">146m</span></div>
+                <div class="owa-row"><span class="owa-title">Spider-Man: Brand New Day</span><span
+                    class="owa-rt">145m</span></div>
+                <div class="owa-row"><span class="owa-title">Le ali della libert&agrave;</span><span
+                    class="owa-rt">142m</span></div>
+                <div class="owa-row"><span class="owa-title">Godzilla Minus Zero</span><span class="owa-rt">135m</span>
+                </div>
+                <div class="owa-row"><span class="owa-title">Parasite</span><span class="owa-rt">133m</span></div>
+                <div class="owa-row"><span class="owa-title">Ragione e sentimento</span><span class="owa-rt">132m</span>
+                </div>
+                <div class="owa-row"><span class="owa-title">Deadpool &amp; Wolverine</span><span
+                    class="owa-rt">128m</span></div>
+                <div class="owa-more">+ altri 73 film</div>
+              </div>
+            </div>
+
+            <div class="bucket lit-red" id="bUnk" style="justify-content:flex-start;">
+              <div class="bucket-title" style="color:var(--red)">Non classificato (OWA)</div>
+              <div style="font-size:0.7rem; color:var(--muted); text-align:center;">1 film: durata ignota</div>
+              <div class="film-chip" style="margin-top:4px; border-color:rgba(251,113,133,0.45);">
+                Insecta (TMDB1757324)
+                <span style="color:#fda4af;">runtime assente</span>
+              </div>
+            </div>
+          </div>
+          <p id="owaNote" style="font-size:0.8rem; color:var(--muted); margin-top:8px;">
+            Sotto OWA l'assenza di <code>runtime</code> su <em>Insecta</em> non dimostra <code>not EpicFilm</code>:
+            HermiT lo lascia fuori da entrambe le classi.
+          </p>
+        </div>
+
+        <!-- Right: No-UNA Demo -->
+        <div class="card card-blue" style="display:flex; flex-direction:column;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h3>2. No-UNA su <code>MultiGenreFilm</code></h3>
+            <button class="btn btn-primary" id="btnAllDiff" onclick="toggleAllDiff()">AllDifferent: OFF</button>
+          </div>
+          <p style="font-size:0.86rem;">
+            <code>MultiGenreFilm &equiv; Film and (hasGenre min 3 Genere)</code>. In OWL due URI diversi non sono
+            considerati automaticamente distinti.
+          </p>
+
+          <div class="svg-box" style="margin-top:10px; min-height:190px;">
+            <svg viewBox="0 0 480 226">
+              <rect x="155" y="12" width="170" height="40" rx="8" fill="rgba(56,189,248,0.16)" stroke="#38bdf8"
+                stroke-width="1.6" />
+              <text x="240" y="37" text-anchor="middle" fill="#e0f2fe" font-size="13" font-weight="700">Inception
+                (TMDB27205)</text>
+
+              <line x1="205" y1="52" x2="88" y2="112" stroke="#94a3b8" stroke-width="1.5" />
+              <line x1="240" y1="52" x2="240" y2="112" stroke="#94a3b8" stroke-width="1.5" />
+              <line x1="275" y1="52" x2="392" y2="112" stroke="#94a3b8" stroke-width="1.5" />
+
+              <rect x="28" y="112" width="110" height="32" rx="7" fill="#172042" stroke="#38bdf8" />
+              <text x="83" y="133" text-anchor="middle" fill="#e0f2fe" font-size="12">ct:Action</text>
+
+              <rect x="185" y="112" width="110" height="32" rx="7" fill="#172042" stroke="#38bdf8" />
+              <text x="240" y="133" text-anchor="middle" fill="#e0f2fe" font-size="12">ct:Crime</text>
+
+              <rect x="330" y="112" width="128" height="32" rx="7" fill="#172042" stroke="#38bdf8" />
+              <text x="394" y="133" text-anchor="middle" fill="#e0f2fe" font-size="12">ct:ScienceFiction</text>
+
+              <!-- AllDifferent links -->
+              <g id="allDiffLinks" style="opacity:0; transition: opacity 0.4s ease;">
+                <line x1="138" y1="128" x2="185" y2="128" stroke="#34d399" stroke-width="2" stroke-dasharray="4 3" />
+                <text x="161" y="121" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700">&ne;</text>
+                <line x1="295" y1="128" x2="330" y2="128" stroke="#34d399" stroke-width="2" stroke-dasharray="4 3" />
+                <text x="312" y="121" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700">&ne;</text>
+                <path d="M83,146 Q240,185 394,146" fill="none" stroke="#34d399" stroke-width="1.6"
+                  stroke-dasharray="4 3" />
+                <text x="240" y="176" text-anchor="middle" fill="#34d399" font-size="11">owl:AllDifferent (17 generi
+                  canonici)</text>
+              </g>
+
+              <!-- Verdict pill -->
+              <g id="multiVerdict">
+                <rect x="50" y="194" width="380" height="24" rx="12" fill="rgba(251,113,133,0.16)" stroke="#fb7185" />
+                <text id="multiVerdictText" x="240" y="210" text-anchor="middle" fill="#fda4af" font-size="11.5"
+                  font-weight="600">HermiT: NON inferito (Action = Crime)</text>
+              </g>
+            </svg>
+          </div>
+
+          <p style="font-size:0.82rem; color:var(--muted); margin-top:8px;">
+            L'alias <code>ct:SciFi</code> (legato da <code>owl:sameAs</code> a <code>ct:ScienceFiction</code>) &egrave;
+            lasciato fuori da <code>AllDifferent</code> per non generare una contraddizione.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 7: PROPRIETA' E SCELTE OWL 2 DL ==================== -->
+    <section class="slide" data-title="Proprietà OWL 2 DL">
+      <div class="slide-header" style="margin-bottom:12px;">
+        <div>
+          <div class="kicker">4. Propriet&agrave; e vincoli OWL 2 DL</div>
+          <h2>Caratteristiche delle propriet&agrave; e scelte di modellazione</h2>
+        </div>
+        <span class="pill pill-blue">25 Object &middot; 21 Datatype Properties</span>
+      </div>
+
+      <div
+        style="display:grid; grid-template-columns:repeat(3, 1fr); grid-template-rows:1fr 1fr; gap:12px; flex:1; min-height:0;">
+        <!-- 1. Gerarchia e inverse -->
+        <div class="card card-blue" style="display:flex; flex-direction:column; padding:11px 13px; min-height:0;">
+          <h3 style="font-size:0.92rem; margin-bottom:4px;">1. Gerarchia e inverse (<code>hasContributor</code>)</h3>
+          <p style="font-size:0.76rem; line-height:1.35; margin-bottom:6px;">
+            <code>directedBy</code> e <code>starring</code> confluiscono nella superpropriet&agrave;
+            <code>hasContributor</code>, con inverse <code>directorOf</code> e <code>actedIn</code>.
+          </p>
+          <div class="svg-box" style="flex:1; min-height:0; padding:4px;">
+            <svg viewBox="0 0 320 115">
+              <rect x="88" y="6" width="144" height="28" rx="6" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" />
+              <text x="160" y="24" text-anchor="middle" fill="#e0f2fe" font-size="11"
+                font-weight="600">ct:hasContributor</text>
+              <line x1="78" y1="62" x2="132" y2="36" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#mSlate)" />
+              <line x1="242" y1="62" x2="188" y2="36" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#mSlate)" />
+              <rect x="12" y="64" width="132" height="44" rx="6" fill="#172042" stroke="#38bdf8" />
+              <text x="78" y="82" text-anchor="middle" fill="#e0f2fe" font-size="10.8"
+                font-weight="600">directedBy</text>
+              <text x="78" y="98" text-anchor="middle" fill="#93c5fd" font-size="9.5">&harr; inv. directorOf</text>
+              <rect x="176" y="64" width="132" height="44" rx="6" fill="#172042" stroke="#38bdf8" />
+              <text x="242" y="82" text-anchor="middle" fill="#e0f2fe" font-size="10.8"
+                font-weight="600">starring</text>
+              <text x="242" y="98" text-anchor="middle" fill="#93c5fd" font-size="9.5">&harr; inv. actedIn</text>
+            </svg>
           </div>
         </div>
-        <p style="font-size:0.86rem;">
-          <code>StandardLengthFilm &equiv; Film and (not EpicFilm)</code>, dove <code>runtime</code> &egrave; <code>FunctionalProperty</code> (massimo 1 durata per film).
-        </p>
 
-        <div id="owaPool" style="display:flex; gap:8px; margin-top:10px; min-height:52px;">
-          <div class="film-chip" id="chipInterstellar" style="flex:1;">Interstellar<span>runtime = 169 min</span></div>
-          <div class="film-chip" id="chipInception" style="flex:1;">Inception<span>runtime = 148 min</span></div>
-          <div class="film-chip" id="chipInsecta" style="flex:1;">Insecta (TMDB1757324)<span>runtime assente!</span></div>
-        </div>
-
-        <div class="owa-buckets" style="flex:1;">
-          <div class="bucket" id="bEpic">
-            <div class="bucket-title" style="color:var(--amber)">EpicFilm (&ge; 150m)</div>
-            <div style="font-size:0.72rem; color:var(--muted); text-align:center;">16 film nel corpus</div>
+        <!-- 2. Property chain -->
+        <div class="card card-green" style="display:flex; flex-direction:column; padding:11px 13px; min-height:0;">
+          <h3 style="font-size:0.92rem; margin-bottom:4px;">2. Property chain (<code>hasAncestorGenre</code>)</h3>
+          <p style="font-size:0.76rem; line-height:1.35; margin-bottom:6px;">
+            Catena <code>hasGenre &compfn; subGenreOf</code> tenuta separata da <code>hasGenre</code> per non falsare i
+            conteggi di <code>MultiGenreFilm</code>.
+          </p>
+          <div class="svg-box" style="flex:1; min-height:0; padding:4px;">
+            <svg viewBox="0 0 320 115">
+              <defs>
+                <marker id="mGreen" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                  <path d="M0,1 L7,4 L0,7 Z" fill="#34d399" />
+                </marker>
+              </defs>
+              <rect x="6" y="18" width="76" height="32" rx="6" fill="#172042" stroke="#38bdf8" />
+              <text x="44" y="38" text-anchor="middle" fill="#e0f2fe" font-size="10.5">Inception</text>
+              <rect x="112" y="18" width="88" height="32" rx="6" fill="#172042" stroke="#38bdf8" />
+              <text x="156" y="38" text-anchor="middle" fill="#e0f2fe" font-size="10">ScienceFiction</text>
+              <rect x="226" y="18" width="88" height="32" rx="6" fill="#172042" stroke="#34d399" />
+              <text x="270" y="38" text-anchor="middle" fill="#d1fae5" font-size="9.8">SpeculativeFic.</text>
+              <line x1="82" y1="34" x2="108" y2="34" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#mSlate)" />
+              <line x1="200" y1="34" x2="222" y2="34" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#mSlate)" />
+              <text x="95" y="13" text-anchor="middle" fill="#cbd5e1" font-size="8.8">hasGenre</text>
+              <text x="211" y="13" text-anchor="middle" fill="#cbd5e1" font-size="8.8">subGenreOf</text>
+              <g class="inf-edge show">
+                <path d="M44,52 Q156,104 270,52" fill="none" stroke="#34d399" stroke-width="1.8"
+                  marker-end="url(#mGreen)" />
+              </g>
+              <text x="156" y="99" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="600">hasAncestorGenre
+                (inferito)</text>
+            </svg>
           </div>
-          <div class="bucket" id="bStd">
-            <div class="bucket-title" style="color:var(--blue)">StandardLengthFilm</div>
-            <div style="font-size:0.72rem; color:var(--muted); text-align:center;">83 film nel corpus</div>
+        </div>
+
+        <!-- 3. Contaminazione dominio isoCode -->
+        <div class="card card-amber" style="display:flex; flex-direction:column; padding:11px 13px; min-height:0;">
+          <h3 style="font-size:0.92rem; margin-bottom:4px;">3. Dominio neutro su <code>isoCode</code></h3>
+          <p style="font-size:0.76rem; line-height:1.35; margin-bottom:6px;">
+            <code>Paese</code> e <code>Lingua</code> sono disgiunte: <code>isoCode</code> resta senza
+            <code>rdfs:domain</code> per evitare contaminazioni (pattern <em>NaviFinal</em>).
+          </p>
+          <div class="svg-box" style="flex:1; min-height:0; padding:4px;">
+            <svg viewBox="0 0 320 115">
+              <rect x="82" y="6" width="156" height="28" rx="6" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" />
+              <text x="160" y="24" text-anchor="middle" fill="#fef3c7" font-size="10.8" font-weight="600">ct:isoCode
+                (nessun dom.)</text>
+              <line x1="78" y1="62" x2="132" y2="36" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#mSlate)" />
+              <line x1="242" y1="62" x2="188" y2="36" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#mSlate)" />
+              <rect x="10" y="64" width="136" height="44" rx="6" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" />
+              <text x="78" y="82" text-anchor="middle" fill="#e0f2fe" font-size="10.5"
+                font-weight="600">countryIsoCode</text>
+              <text x="78" y="98" text-anchor="middle" fill="#93c5fd" font-size="9.5">domain: Paese</text>
+              <rect x="174" y="64" width="136" height="44" rx="6" fill="rgba(52,211,153,0.14)" stroke="#34d399" />
+              <text x="242" y="82" text-anchor="middle" fill="#d1fae5" font-size="10.5"
+                font-weight="600">languageIsoCode</text>
+              <text x="242" y="98" text-anchor="middle" fill="#6ee7b7" font-size="9.5">domain: Lingua</text>
+            </svg>
           </div>
-          <div class="bucket" id="bUnk">
-            <div class="bucket-title" style="color:var(--red)">Non classificato (OWA)</div>
-            <div style="font-size:0.72rem; color:var(--muted); text-align:center;">1 film: durata ignota</div>
+        </div>
+
+        <!-- 4. Ruoli semplici directSequelOf vs sequelOf -->
+        <div class="card card-purple" style="display:flex; flex-direction:column; padding:11px 13px; min-height:0;">
+          <h3 style="font-size:0.92rem; margin-bottom:4px;">4. Ruoli semplici: <code>directSequelOf</code></h3>
+          <p style="font-size:0.76rem; line-height:1.35; margin-bottom:6px;">
+            In OWL 2 DL una transitiva non pu&ograve; essere <code>Asymmetric</code>/<code>Irreflexive</code>: i vincoli
+            restano su <code>directSequelOf</code>, la transitivit&agrave; su <code>sequelOf</code>.
+          </p>
+          <div class="svg-box" style="flex:1; min-height:0; padding:4px;">
+            <svg viewBox="0 0 320 115">
+              <rect x="8" y="18" width="88" height="32" rx="6" fill="#172042" stroke="#38bdf8" />
+              <text x="52" y="38" text-anchor="middle" fill="#e0f2fe" font-size="10.2">Doomsday</text>
+              <rect x="116" y="18" width="88" height="32" rx="6" fill="#172042" stroke="#38bdf8" />
+              <text x="160" y="38" text-anchor="middle" fill="#e0f2fe" font-size="10.2">Endgame</text>
+              <rect x="224" y="18" width="88" height="32" rx="6" fill="#172042" stroke="#38bdf8" />
+              <text x="268" y="38" text-anchor="middle" fill="#e0f2fe" font-size="10.2">Infinity War</text>
+              <line x1="96" y1="34" x2="112" y2="34" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#mSlate)" />
+              <line x1="204" y1="34" x2="220" y2="34" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#mSlate)" />
+              <text x="160" y="12" text-anchor="middle" fill="#cbd5e1" font-size="9">directSequelOf (espliciti)</text>
+              <g class="inf-edge show">
+                <path d="M52,52 Q160,104 268,52" fill="none" stroke="#a78bfa" stroke-width="1.8"
+                  marker-end="url(#mPurple)" />
+              </g>
+              <text x="160" y="99" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="600">sequelOf
+                (transitiva)</text>
+            </svg>
           </div>
         </div>
-        <p id="owaNote" style="font-size:0.82rem; color:var(--muted); margin-top:8px;">
-          Premi "Avvia HermiT" per osservare come l'assenza del dato su <em>Insecta</em> viene trattata sotto OWA (16 + 83 + 1 = 100).
-        </p>
-      </div>
 
-      <!-- Right: No-UNA Demo -->
-      <div class="card card-blue" style="display:flex; flex-direction:column;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <h3>2. No-UNA su <code>MultiGenreFilm</code></h3>
-          <button class="btn btn-primary" id="btnAllDiff" onclick="toggleAllDiff()">AllDifferent: OFF</button>
-        </div>
-        <p style="font-size:0.86rem;">
-          <code>MultiGenreFilm &equiv; Film and (hasGenre min 3 Genere)</code>. In OWL due URI diversi non sono considerati automaticamente distinti.
-        </p>
-
-        <div class="svg-box" style="margin-top:10px; min-height:190px;">
-          <svg viewBox="0 0 480 210">
-            <rect x="155" y="12" width="170" height="40" rx="8" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.6"/>
-            <text x="240" y="37" text-anchor="middle" fill="#e0f2fe" font-size="13" font-weight="700">Inception (TMDB27205)</text>
-
-            <line x1="205" y1="52" x2="88" y2="112" stroke="#94a3b8" stroke-width="1.5"/>
-            <line x1="240" y1="52" x2="240" y2="112" stroke="#94a3b8" stroke-width="1.5"/>
-            <line x1="275" y1="52" x2="392" y2="112" stroke="#94a3b8" stroke-width="1.5"/>
-
-            <rect x="28" y="112" width="110" height="32" rx="7" fill="#172042" stroke="#38bdf8"/>
-            <text x="83" y="133" text-anchor="middle" fill="#e0f2fe" font-size="12">ct:Action</text>
-
-            <rect x="185" y="112" width="110" height="32" rx="7" fill="#172042" stroke="#38bdf8"/>
-            <text x="240" y="133" text-anchor="middle" fill="#e0f2fe" font-size="12">ct:Crime</text>
-
-            <rect x="330" y="112" width="128" height="32" rx="7" fill="#172042" stroke="#38bdf8"/>
-            <text x="394" y="133" text-anchor="middle" fill="#e0f2fe" font-size="12">ct:ScienceFiction</text>
-
-            <!-- AllDifferent links -->
-            <g id="allDiffLinks" style="opacity:0; transition: opacity 0.4s ease;">
-              <line x1="138" y1="128" x2="185" y2="128" stroke="#34d399" stroke-width="2" stroke-dasharray="4 3"/>
-              <text x="161" y="121" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700">&ne;</text>
-              <line x1="295" y1="128" x2="330" y2="128" stroke="#34d399" stroke-width="2" stroke-dasharray="4 3"/>
-              <text x="312" y="121" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700">&ne;</text>
-              <path d="M83,146 Q240,185 394,146" fill="none" stroke="#34d399" stroke-width="1.6" stroke-dasharray="4 3"/>
-              <text x="240" y="176" text-anchor="middle" fill="#34d399" font-size="11">owl:AllDifferent (17 generi canonici)</text>
-            </g>
-
-            <!-- Verdict pill -->
-            <g id="multiVerdict">
-              <rect x="92" y="182" width="296" height="24" rx="12" fill="rgba(251,113,133,0.16)" stroke="#fb7185"/>
-              <text id="multiVerdictText" x="240" y="198" text-anchor="middle" fill="#fda4af" font-size="11.5" font-weight="600">HermiT: NON inferito (Action potrebbe = Crime)</text>
-            </g>
-          </svg>
+        <!-- 5. Co-regia: directedBy non funzionale -->
+        <div class="card card-blue" style="display:flex; flex-direction:column; padding:11px 13px; min-height:0;">
+          <h3 style="font-size:0.92rem; margin-bottom:4px;">5. Co-regia: <code>directedBy</code> non funzionale</h3>
+          <p style="font-size:0.76rem; line-height:1.35; margin-bottom:6px;">
+            Su <code>Film</code> vale <code>directedBy min 1 Regista</code> (non <code>Functional</code>), cos&igrave; i
+            co-registi non vengono fusi con <code>owl:sameAs</code>.
+          </p>
+          <div class="svg-box" style="flex:1; min-height:0; padding:4px;">
+            <svg viewBox="0 0 320 115">
+              <rect x="86" y="6" width="148" height="28" rx="6" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" />
+              <text x="160" y="24" text-anchor="middle" fill="#e0f2fe" font-size="10.8" font-weight="600">Avengers:
+                Endgame</text>
+              <line x1="130" y1="34" x2="82" y2="62" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#mSlate)" />
+              <line x1="190" y1="34" x2="238" y2="62" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#mSlate)" />
+              <text x="160" y="53" text-anchor="middle" fill="#93c5fd" font-size="9">directedBy (min 1)</text>
+              <rect x="16" y="65" width="124" height="30" rx="6" fill="#172042" stroke="#38bdf8" />
+              <text x="78" y="84" text-anchor="middle" fill="#e0f2fe" font-size="10.5">AnthonyRusso</text>
+              <rect x="180" y="65" width="124" height="30" rx="6" fill="#172042" stroke="#38bdf8" />
+              <text x="242" y="84" text-anchor="middle" fill="#e0f2fe" font-size="10.5">JoeRusso</text>
+              <text x="160" y="109" text-anchor="middle" fill="#34d399" font-size="9.5" font-weight="600">Restano 2
+                individui distinti</text>
+            </svg>
+          </div>
         </div>
 
-        <p style="font-size:0.82rem; color:var(--muted); margin-top:8px;">
-          L'alias <code>ct:SciFi</code> (legato da <code>owl:sameAs</code> a <code>ct:ScienceFiction</code>) &egrave; lasciato fuori da <code>AllDifferent</code> per non generare una contraddizione.
-        </p>
-      </div>
-    </div>
-  </section>
+        <!-- 6. Linked Open Data & owl:sameAs -->
+        <div class="card card-amber" style="display:flex; flex-direction:column; padding:11px 13px; min-height:0;">
+          <h3 style="font-size:0.92rem; margin-bottom:4px;">6. Linked Open Data e <code>owl:sameAs</code></h3>
+          <p style="font-size:0.76rem; line-height:1.35; margin-bottom:6px;">
+            48 <code>owl:sameAs</code> collegano film e registi a Wikidata/DBpedia e l'alias <code>ct:SciFi</code> a
+            <code>ScienceFiction</code> (propagando le classi in HermiT).
+          </p>
+          <div class="svg-box" style="flex:1; min-height:0; padding:4px;">
+            <svg viewBox="0 0 320 115">
+              <rect x="10" y="14" width="118" height="30" rx="6" fill="#172042" stroke="#f59e0b" />
+              <text x="69" y="33" text-anchor="middle" fill="#fef3c7" font-size="10.2">ct:TMDB496243</text>
+              <line x1="130" y1="29" x2="188" y2="29" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="4 3" />
+              <text x="159" y="23" text-anchor="middle" fill="#fbbf24" font-size="9">sameAs</text>
+              <rect x="190" y="14" width="120" height="30" rx="6" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" />
+              <text x="250" y="33" text-anchor="middle" fill="#fef3c7" font-size="10.2">wd:Q61448040</text>
 
-  <!-- ==================== SLIDE 7: PROPRIETA' E SCELTE OWL 2 DL ==================== -->
-  <section class="slide" data-title="Proprietà OWL 2 DL">
-    <div class="slide-header">
-      <div>
-        <div class="kicker">4. Propriet&agrave; e vincoli OWL 2 DL</div>
-        <h2>Caratteristiche delle propriet&agrave; e scelte di modellazione</h2>
+              <rect x="10" y="66" width="118" height="30" rx="6" fill="#172042" stroke="#34d399" />
+              <text x="69" y="85" text-anchor="middle" fill="#d1fae5" font-size="10.2">ct:SciFi</text>
+              <line x1="130" y1="81" x2="188" y2="81" stroke="#34d399" stroke-width="1.6" stroke-dasharray="4 3" />
+              <text x="159" y="75" text-anchor="middle" fill="#6ee7b7" font-size="9">sameAs</text>
+              <rect x="190" y="66" width="120" height="30" rx="6" fill="rgba(52,211,153,0.14)" stroke="#34d399" />
+              <text x="250" y="85" text-anchor="middle" fill="#d1fae5" font-size="10.2">ct:ScienceFiction</text>
+            </svg>
+          </div>
+        </div>
       </div>
-      <span class="pill pill-blue">25 Object &middot; 21 Datatype Properties</span>
-    </div>
+    </section>
 
-    <div class="grid-3" style="flex:1;">
-      <div class="card card-blue">
-        <h3>Gerarchie, inverse e catene</h3>
-        <ul>
-          <li><code>directedBy</code> e <code>starring</code> sono sottopropriet&agrave; di <code>hasContributor</code>, con inverse <code>directorOf</code> e <code>actedIn</code>.</li>
-          <li>Simmetriche: <code>coStarsWith</code>, <code>hasFrequentCollaborator</code>, <code>sameDirectorAs</code>, <code>relatedFilm</code>.</li>
-          <li>Property chain: <code>directedBy o directorOf &rarr; sameDirectorAs</code> e <code>hasGenre o subGenreOf &rarr; hasAncestorGenre</code>.</li>
-        </ul>
-      </div>
-
-      <div class="card card-amber">
-        <h3>Contaminazione di dominio su <code>isoCode</code></h3>
-        <p style="font-size:0.86rem; margin-bottom:10px;">
-          In RDFS/OWL <code>rdfs:domain</code> inferisce il tipo del soggetto. Poich&eacute; <code>Paese</code> e <code>Lingua</code> sono disgiunte, un dominio unico su <code>isoCode</code> renderebbe inconsistente l'ontologia.
-        </p>
-        <div class="svg-box" style="height:145px;">
-          <svg viewBox="0 0 320 140">
-            <rect x="82" y="10" width="156" height="32" rx="7" fill="rgba(245,158,11,0.16)" stroke="#f59e0b"/>
-            <text x="160" y="29" text-anchor="middle" fill="#fef3c7" font-size="11.5" font-weight="600">ct:isoCode (nessun dom.)</text>
-            <line x1="78" y1="86" x2="132" y2="45" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#mSlate)"/>
-            <line x1="242" y1="86" x2="188" y2="45" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#mSlate)"/>
-            <rect x="10" y="88" width="136" height="40" rx="7" fill="rgba(56,189,248,0.14)" stroke="#38bdf8"/>
-            <text x="78" y="105" text-anchor="middle" fill="#e0f2fe" font-size="10.8" font-weight="600">countryIsoCode</text>
-            <text x="78" y="120" text-anchor="middle" fill="#93c5fd" font-size="9.8">domain: Paese</text>
-            <rect x="174" y="88" width="136" height="40" rx="7" fill="rgba(52,211,153,0.14)" stroke="#34d399"/>
-            <text x="242" y="105" text-anchor="middle" fill="#d1fae5" font-size="10.8" font-weight="600">languageIsoCode</text>
-            <text x="242" y="120" text-anchor="middle" fill="#6ee7b7" font-size="9.8">domain: Lingua</text>
-          </svg>
+    <!-- ==================== SLIDE 8: ANIMAZIONE REGOLE SWRL ==================== -->
+    <section class="slide" data-title="Regole SWRL">
+      <div class="slide-header">
+        <div>
+          <div class="kicker">5. Regole SWRL DL-safe (SWRLTab)</div>
+          <h2>Oltre il modello ad albero di OWL 2 DL</h2>
+        </div>
+        <div class="swrl-tabs" style="margin:0;">
+          <button class="btn btn-active" onclick="switchSwrl(0, this)">1. Ciclo stesso film</button>
+          <button class="btn" onclick="switchSwrl(1, this)">2. Ciclo a diamante</button>
         </div>
       </div>
 
-      <div class="card card-purple">
-        <h3>Ruoli semplici: <code>directSequelOf</code> vs <code>sequelOf</code></h3>
-        <p style="font-size:0.86rem; margin-bottom:10px;">
-          In OWL 2 DL una propriet&agrave; transitiva non pu&ograve; essere anche <code>Functional</code>, <code>Asymmetric</code> o <code>Irreflexive</code>. I vincoli restano su <code>directSequelOf</code>, la transitivit&agrave; su <code>sequelOf</code>.
-        </p>
-        <div class="svg-box" style="height:145px;">
-          <svg viewBox="0 0 320 140">
-            <rect x="8" y="22" width="88" height="36" rx="7" fill="#172042" stroke="#38bdf8"/>
-            <text x="52" y="44" text-anchor="middle" fill="#e0f2fe" font-size="10.5">Doomsday</text>
+      <!-- Panel 0: SelfDirectedRoleRule -->
+      <div class="swrl-panel active" id="swrlPanel0">
+        <div class="rule-box">
+          SelfDirectedRoleRule: Film(?f) ^ directedBy(?f, ?p) ^ starring(?f, ?p) -&gt; AutoreInterprete(?p)
+        </div>
+        <div class="svg-box">
+          <svg viewBox="0 0 980 285">
+            <!-- Left: OWL tree -->
+            <rect x="20" y="16" width="420" height="252" rx="12" fill="rgba(56,189,248,0.05)"
+              stroke="rgba(56,189,248,0.3)" />
+            <text x="230" y="42" text-anchor="middle" fill="#38bdf8" font-size="13.5" font-weight="700">OWL 2 DL:
+              RegistaAttore (albero)</text>
+            <rect x="148" y="68" width="164" height="38" rx="8" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" />
+            <text x="230" y="92" text-anchor="middle" fill="#e0f2fe" font-size="13" font-weight="600">?p
+              (RegistaAttore)</text>
+            <rect x="52" y="176" width="136" height="38" rx="8" fill="#172042" stroke="#64748b" />
+            <text x="120" y="200" text-anchor="middle" fill="#e2e8f0" font-size="12.5">?f1 (Film A)</text>
+            <rect x="272" y="176" width="136" height="38" rx="8" fill="#172042" stroke="#64748b" />
+            <text x="340" y="200" text-anchor="middle" fill="#e2e8f0" font-size="12.5">?f2 (Film B)</text>
+            <line x1="196" y1="106" x2="132" y2="172" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#mSlate)" />
+            <line x1="264" y1="106" x2="328" y2="172" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#mSlate)" />
+            <text x="135" y="142" fill="#cbd5e1" font-size="11.5" font-family="Consolas, monospace">directorOf</text>
+            <text x="305" y="142" fill="#cbd5e1" font-size="11.5" font-family="Consolas, monospace">actedIn</text>
+            <text x="230" y="246" text-anchor="middle" fill="#94a3b8" font-size="11.5">?f1 e ?f2 possono essere film
+              diversi</text>
 
-            <rect x="116" y="22" width="88" height="36" rx="7" fill="#172042" stroke="#38bdf8"/>
-            <text x="160" y="44" text-anchor="middle" fill="#e0f2fe" font-size="10.5">Endgame</text>
+            <!-- Right: SWRL cycle -->
+            <rect x="475" y="16" width="485" height="252" rx="12" fill="rgba(167,139,250,0.06)"
+              stroke="rgba(167,139,250,0.35)" />
+            <text x="717" y="42" text-anchor="middle" fill="#c4b5fd" font-size="13.5" font-weight="700">SWRL:
+              AutoreInterprete (ciclo a 2 archi)</text>
+            <rect x="505" y="114" width="146" height="44" rx="8" fill="#172042" stroke="#64748b" />
+            <text x="578" y="134" text-anchor="middle" fill="#e2e8f0" font-size="12.5" font-weight="600">Resident
+              Evil</text>
+            <text x="578" y="150" text-anchor="middle" fill="#94a3b8" font-size="10.5">(stesso ?f)</text>
 
-            <rect x="224" y="22" width="88" height="36" rx="7" fill="#172042" stroke="#38bdf8"/>
-            <text x="268" y="44" text-anchor="middle" fill="#e0f2fe" font-size="10.5">Infinity War</text>
+            <rect x="765" y="114" width="162" height="44" rx="8" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" />
+            <text x="846" y="134" text-anchor="middle" fill="#e0f2fe" font-size="12.5"
+              font-weight="600">ct:ZachCregger</text>
+            <text x="846" y="150" text-anchor="middle" fill="#93c5fd" font-size="10.5">(stesso ?p)</text>
 
-            <line x1="96" y1="40" x2="112" y2="40" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#mSlate)"/>
-            <line x1="204" y1="40" x2="220" y2="40" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#mSlate)"/>
-            <text x="160" y="14" text-anchor="middle" fill="#cbd5e1" font-size="9.5">directSequelOf (espliciti)</text>
+            <path d="M652,124 Q708,82 762,124" fill="none" stroke="#cbd5e1" stroke-width="1.8"
+              marker-end="url(#mSlate)" />
+            <text x="708" y="96" text-anchor="middle" fill="#e2e8f0" font-size="11.5"
+              font-family="Consolas, monospace">directedBy</text>
+            <path d="M652,148 Q708,190 762,148" fill="none" stroke="#cbd5e1" stroke-width="1.8"
+              marker-end="url(#mSlate)" />
+            <text x="708" y="184" text-anchor="middle" fill="#e2e8f0" font-size="11.5"
+              font-family="Consolas, monospace">starring</text>
 
             <g class="inf-edge show">
-              <path d="M52,60 Q160,122 268,60" fill="none" stroke="#a78bfa" stroke-width="2" marker-end="url(#mPurple)"/>
+              <line x1="846" y1="158" x2="846" y2="206" stroke="#a78bfa" stroke-width="2.1"
+                marker-end="url(#mPurple)" />
             </g>
-            <text x="160" y="114" text-anchor="middle" fill="#c4b5fd" font-size="10.5" font-weight="600">sequelOf (inferito per transitivit&agrave;)</text>
+            <rect x="762" y="210" width="168" height="36" rx="8" fill="rgba(167,139,250,0.22)" stroke="#a78bfa"
+              stroke-width="2" />
+            <text x="846" y="233" text-anchor="middle" fill="#f5f3ff" font-size="12.5"
+              font-weight="700">AutoreInterprete (7)</text>
           </svg>
         </div>
       </div>
-    </div>
-  </section>
 
-  <!-- ==================== SLIDE 8: ANIMAZIONE REGOLE SWRL ==================== -->
-  <section class="slide" data-title="Regole SWRL">
-    <div class="slide-header">
-      <div>
-        <div class="kicker">5. Regole SWRL DL-safe (SWRLTab)</div>
-        <h2>Oltre il modello ad albero di OWL 2 DL</h2>
-      </div>
-      <div class="swrl-tabs" style="margin:0;">
-        <button class="btn btn-active" onclick="switchSwrl(0, this)">1. Ciclo stesso film</button>
-        <button class="btn" onclick="switchSwrl(1, this)">2. Ciclo a diamante</button>
-        <button class="btn" onclick="switchSwrl(2, this)">3. Tutte le 6 regole</button>
-      </div>
-    </div>
-
-    <!-- Panel 0: SelfDirectedRoleRule -->
-    <div class="swrl-panel active" id="swrlPanel0">
-      <div class="rule-box">
-        SelfDirectedRoleRule: Film(?f) ^ directedBy(?f, ?p) ^ starring(?f, ?p) -&gt; AutoreInterprete(?p)
-      </div>
-      <div class="svg-box">
-        <svg viewBox="0 0 980 285">
-          <!-- Left: OWL tree -->
-          <rect x="20" y="16" width="420" height="252" rx="12" fill="rgba(56,189,248,0.05)" stroke="rgba(56,189,248,0.3)"/>
-          <text x="230" y="42" text-anchor="middle" fill="#38bdf8" font-size="13.5" font-weight="700">OWL 2 DL: RegistaAttore (albero)</text>
-          <rect x="148" y="68" width="164" height="38" rx="8" fill="rgba(56,189,248,0.16)" stroke="#38bdf8"/>
-          <text x="230" y="92" text-anchor="middle" fill="#e0f2fe" font-size="13" font-weight="600">?p (RegistaAttore)</text>
-          <rect x="52" y="176" width="136" height="38" rx="8" fill="#172042" stroke="#64748b"/>
-          <text x="120" y="200" text-anchor="middle" fill="#e2e8f0" font-size="12.5">?f1 (Film A)</text>
-          <rect x="272" y="176" width="136" height="38" rx="8" fill="#172042" stroke="#64748b"/>
-          <text x="340" y="200" text-anchor="middle" fill="#e2e8f0" font-size="12.5">?f2 (Film B)</text>
-          <line x1="196" y1="106" x2="132" y2="172" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#mSlate)"/>
-          <line x1="264" y1="106" x2="328" y2="172" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#mSlate)"/>
-          <text x="135" y="142" fill="#cbd5e1" font-size="11.5" font-family="Consolas, monospace">directorOf</text>
-          <text x="305" y="142" fill="#cbd5e1" font-size="11.5" font-family="Consolas, monospace">actedIn</text>
-          <text x="230" y="246" text-anchor="middle" fill="#94a3b8" font-size="11.5">?f1 e ?f2 possono essere film diversi</text>
-
-          <!-- Right: SWRL cycle -->
-          <rect x="475" y="16" width="485" height="252" rx="12" fill="rgba(167,139,250,0.06)" stroke="rgba(167,139,250,0.35)"/>
-          <text x="717" y="42" text-anchor="middle" fill="#c4b5fd" font-size="13.5" font-weight="700">SWRL: AutoreInterprete (ciclo a 2 archi)</text>
-          <rect x="505" y="114" width="146" height="44" rx="8" fill="#172042" stroke="#64748b"/>
-          <text x="578" y="134" text-anchor="middle" fill="#e2e8f0" font-size="12.5" font-weight="600">Resident Evil</text>
-          <text x="578" y="150" text-anchor="middle" fill="#94a3b8" font-size="10.5">(stesso ?f)</text>
-
-          <rect x="765" y="114" width="162" height="44" rx="8" fill="rgba(56,189,248,0.16)" stroke="#38bdf8"/>
-          <text x="846" y="134" text-anchor="middle" fill="#e0f2fe" font-size="12.5" font-weight="600">ct:ZachCregger</text>
-          <text x="846" y="150" text-anchor="middle" fill="#93c5fd" font-size="10.5">(stesso ?p)</text>
-
-          <path d="M652,124 Q708,82 762,124" fill="none" stroke="#cbd5e1" stroke-width="1.8" marker-end="url(#mSlate)"/>
-          <text x="708" y="96" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-family="Consolas, monospace">directedBy</text>
-          <path d="M652,148 Q708,190 762,148" fill="none" stroke="#cbd5e1" stroke-width="1.8" marker-end="url(#mSlate)"/>
-          <text x="708" y="184" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-family="Consolas, monospace">starring</text>
-
-          <g class="inf-edge show">
-            <line x1="846" y1="158" x2="846" y2="206" stroke="#a78bfa" stroke-width="2.1" marker-end="url(#mPurple)"/>
-          </g>
-          <rect x="762" y="210" width="168" height="36" rx="8" fill="rgba(167,139,250,0.22)" stroke="#a78bfa" stroke-width="2"/>
-          <text x="846" y="233" text-anchor="middle" fill="#f5f3ff" font-size="12.5" font-weight="700">AutoreInterprete (7)</text>
-        </svg>
-      </div>
-    </div>
-
-    <!-- Panel 1: Diamond FrequentCollaboratorRule -->
-    <div class="swrl-panel" id="swrlPanel1">
-      <div class="rule-box">
-        FrequentCollaboratorRule: Film(?f1) ^ Film(?f2) ^ differentFrom(?f1, ?f2) ^ directedBy(?f1, ?d) ^ directedBy(?f2, ?d) ^ starring(?f1, ?a) ^ starring(?f2, ?a) -&gt; hasFrequentCollaborator(?d, ?a)
-      </div>
-      <div class="svg-box">
-        <svg viewBox="0 0 980 285">
-          <rect x="120" y="34" width="210" height="52" rx="9" fill="#172042" stroke="#38bdf8" stroke-width="1.6"/>
-          <text x="225" y="57" text-anchor="middle" fill="#e0f2fe" font-size="13.5" font-weight="600">ct:TMDB27205</text>
-          <text x="225" y="75" text-anchor="middle" fill="#94a3b8" font-size="11.5">Inception (?f1)</text>
-
-          <rect x="120" y="192" width="210" height="52" rx="9" fill="#172042" stroke="#38bdf8" stroke-width="1.6"/>
-          <text x="225" y="215" text-anchor="middle" fill="#e0f2fe" font-size="13.5" font-weight="600">ct:TMDB155</text>
-          <text x="225" y="233" text-anchor="middle" fill="#94a3b8" font-size="11.5">Il cavaliere oscuro (?f2)</text>
-
-          <line x1="225" y1="88" x2="225" y2="188" stroke="#fb7185" stroke-width="1.8" stroke-dasharray="5 4"/>
-          <text x="155" y="143" text-anchor="middle" fill="#fb7185" font-size="11.5" font-family="Consolas, monospace">differentFrom</text>
-
-          <rect x="640" y="34" width="225" height="52" rx="9" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.6"/>
-          <text x="752" y="57" text-anchor="middle" fill="#e0f2fe" font-size="13.5" font-weight="600">ct:ChristopherNolan</text>
-          <text x="752" y="75" text-anchor="middle" fill="#93c5fd" font-size="11.5">Regista (?d)</text>
-
-          <rect x="640" y="192" width="225" height="52" rx="9" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.6"/>
-          <text x="752" y="215" text-anchor="middle" fill="#e0f2fe" font-size="13.5" font-weight="600">ct:CillianMurphy</text>
-          <text x="752" y="233" text-anchor="middle" fill="#93c5fd" font-size="11.5">Attore (?a)</text>
-
-          <line x1="330" y1="60" x2="636" y2="60" stroke="#94a3b8" stroke-width="1.7" marker-end="url(#mSlate)"/>
-          <text x="483" y="50" text-anchor="middle" fill="#cbd5e1" font-size="11.5" font-family="Consolas, monospace">directedBy</text>
-
-          <line x1="330" y1="218" x2="636" y2="218" stroke="#94a3b8" stroke-width="1.7" marker-end="url(#mSlate)"/>
-          <text x="483" y="236" text-anchor="middle" fill="#cbd5e1" font-size="11.5" font-family="Consolas, monospace">starring</text>
-
-          <line x1="330" y1="196" x2="636" y2="78" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#mSlate)"/>
-          <text x="556" y="102" fill="#cbd5e1" font-size="11" font-family="Consolas, monospace">directedBy</text>
-
-          <line x1="330" y1="80" x2="636" y2="196" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#mSlate)"/>
-          <text x="562" y="184" fill="#cbd5e1" font-size="11" font-family="Consolas, monospace">starring</text>
-
-          <g class="inf-edge show">
-            <line x1="752" y1="88" x2="752" y2="188" stroke="#a78bfa" stroke-width="2.6" marker-end="url(#mPurple)"/>
-          </g>
-          <rect x="768" y="121" width="198" height="36" rx="8" fill="rgba(167,139,250,0.22)" stroke="#a78bfa"/>
-          <text x="867" y="143" text-anchor="middle" fill="#f5f3ff" font-size="11.5" font-weight="700">hasFrequentCollaborator</text>
-        </svg>
-      </div>
-    </div>
-
-    <!-- Panel 2: All 6 rules summary -->
-    <div class="swrl-panel" id="swrlPanel2">
-      <div class="grid-2" style="flex:1;">
-        <div class="card card-purple">
-          <h3>Pattern ciclici e multi-variabile</h3>
-          <ul>
-            <li><code>SelfDirectedRoleRule</code> (7): dirige e recita nello stesso film &rarr; <code>AutoreInterprete</code>.</li>
-            <li><code>FrequentCollaboratorRule</code> (28 coppie): regista e attore su &ge; 2 film distinti &rarr; <code>hasFrequentCollaborator</code>.</li>
-            <li><code>SequelDirectorRule</code> (3): dirige un film e un suo <code>sequelOf</code> (anche transitivo OWL) &rarr; <code>SequelDirector</code>.</li>
-          </ul>
+      <!-- Panel 1: Diamond FrequentCollaboratorRule -->
+      <div class="swrl-panel" id="swrlPanel1">
+        <div class="rule-box">
+          FrequentCollaboratorRule: Film(?f1) ^ Film(?f2) ^ differentFrom(?f1, ?f2) ^ directedBy(?f1, ?d) ^
+          directedBy(?f2, ?d) ^ starring(?f1, ?a) ^ starring(?f2, ?a) -&gt; hasFrequentCollaborator(?d, ?a)
         </div>
-        <div class="card card-amber">
-          <h3>Interazione OWL &harr; SWRL e filtri</h3>
-          <ul>
-            <li><code>VersatileAuteurRule</code> (6): <code>AcclaimedFilm</code> + 2 film e 2 generi distinti &rarr; <code>VersatileAuteur</code>.</li>
-            <li><code>SharedCollectionRule</code> (4 coppie): stessa collezione con <code>differentFrom</code> (evita self-loop).</li>
-            <li><code>EnsembleAwardRule</code> (29): combina 3 classi definite OWL (<code>Ensemble</code>, <code>Acclaimed</code>, <code>Profitable</code>) &rarr; <code>PremioFilm</code>.</li>
-          </ul>
+        <div class="svg-box">
+          <svg viewBox="0 0 980 285">
+            <rect x="120" y="34" width="210" height="52" rx="9" fill="#172042" stroke="#38bdf8" stroke-width="1.6" />
+            <text x="225" y="57" text-anchor="middle" fill="#e0f2fe" font-size="13.5"
+              font-weight="600">ct:TMDB27205</text>
+            <text x="225" y="75" text-anchor="middle" fill="#94a3b8" font-size="11.5">Inception (?f1)</text>
+
+            <rect x="120" y="192" width="210" height="52" rx="9" fill="#172042" stroke="#38bdf8" stroke-width="1.6" />
+            <text x="225" y="215" text-anchor="middle" fill="#e0f2fe" font-size="13.5"
+              font-weight="600">ct:TMDB155</text>
+            <text x="225" y="233" text-anchor="middle" fill="#94a3b8" font-size="11.5">Il cavaliere oscuro (?f2)</text>
+
+            <line x1="225" y1="88" x2="225" y2="188" stroke="#fb7185" stroke-width="1.8" stroke-dasharray="5 4" />
+            <text x="155" y="143" text-anchor="middle" fill="#fb7185" font-size="11.5"
+              font-family="Consolas, monospace">differentFrom</text>
+
+            <rect x="640" y="34" width="225" height="52" rx="9" fill="rgba(56,189,248,0.16)" stroke="#38bdf8"
+              stroke-width="1.6" />
+            <text x="752" y="57" text-anchor="middle" fill="#e0f2fe" font-size="13.5"
+              font-weight="600">ct:ChristopherNolan</text>
+            <text x="752" y="75" text-anchor="middle" fill="#93c5fd" font-size="11.5">Regista (?d)</text>
+
+            <rect x="640" y="192" width="225" height="52" rx="9" fill="rgba(56,189,248,0.16)" stroke="#38bdf8"
+              stroke-width="1.6" />
+            <text x="752" y="215" text-anchor="middle" fill="#e0f2fe" font-size="13.5"
+              font-weight="600">ct:CillianMurphy</text>
+            <text x="752" y="233" text-anchor="middle" fill="#93c5fd" font-size="11.5">Attore (?a)</text>
+
+            <line x1="330" y1="60" x2="636" y2="60" stroke="#94a3b8" stroke-width="1.7" marker-end="url(#mSlate)" />
+            <text x="483" y="50" text-anchor="middle" fill="#cbd5e1" font-size="11.5"
+              font-family="Consolas, monospace">directedBy</text>
+
+            <line x1="330" y1="218" x2="636" y2="218" stroke="#94a3b8" stroke-width="1.7" marker-end="url(#mSlate)" />
+            <text x="483" y="236" text-anchor="middle" fill="#cbd5e1" font-size="11.5"
+              font-family="Consolas, monospace">starring</text>
+
+            <line x1="330" y1="196" x2="636" y2="78" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#mSlate)" />
+            <text x="556" y="102" fill="#cbd5e1" font-size="11" font-family="Consolas, monospace">directedBy</text>
+
+            <line x1="330" y1="80" x2="636" y2="196" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#mSlate)" />
+            <text x="562" y="184" fill="#cbd5e1" font-size="11" font-family="Consolas, monospace">starring</text>
+
+            <g class="inf-edge show">
+              <line x1="752" y1="88" x2="752" y2="188" stroke="#a78bfa" stroke-width="2.6" marker-end="url(#mPurple)" />
+            </g>
+            <rect x="768" y="121" width="198" height="36" rx="8" fill="rgba(167,139,250,0.22)" stroke="#a78bfa" />
+            <text x="867" y="143" text-anchor="middle" fill="#f5f3ff" font-size="11.5"
+              font-weight="700">hasFrequentCollaborator</text>
+          </svg>
         </div>
       </div>
-      <div class="stage-caption" style="flex:0;">
-        Tutte le regole sono <strong>DL-safe</strong> (decidibili in HermiT) e prive di built-in aritmetici <code>swrlb</code>, non supportati da HermiT in Prot&eacute;g&eacute;.
+
+    </section>
+
+    <!-- ==================== SLIDE 8: LISTA COMPLETA REGOLE SWRL ==================== -->
+    <section class="slide" data-title="Lista Regole SWRL">
+      <div class="slide-header" style="margin-bottom:12px;">
+        <div>
+          <div class="kicker">5.2 Sintassi SWRLTab &middot; Regole DL-safe</div>
+          <h2>Le 6 regole SWRL dell'ontologia</h2>
+        </div>
+        <span class="pill pill-purple">6 regole &middot; 0 built-in swrlb</span>
       </div>
-    </div>
-  </section>
 
-  <!-- ==================== SLIDE 9: APPLICAZIONE WEB (SLIDE FINALE) ==================== -->
-  <section class="slide" data-title="Applicazione Web">
-    <div class="slide-header">
-      <div>
-        <div class="kicker">6. Dalla teoria alla demo</div>
-        <h2>Named Graph, SPARQL e applicazione web</h2>
+      <div style="display:grid; grid-template-columns:repeat(2, 1fr); grid-template-rows:repeat(3, 1fr); gap:12px; flex:1; min-height:0;">
+        <div class="card card-purple" style="display:flex; flex-direction:column; justify-content:space-between; padding:12px 14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <h3 style="font-size:0.94rem; margin:0; color:#ede9fe;">1. SelfDirectedRoleRule</h3>
+            <span class="pill pill-purple">7 persone</span>
+          </div>
+          <div class="rule-box" style="margin:6px 0; padding:7px 10px; font-size:0.75rem;">
+            Film(?f) ^ Persona(?p) ^ directedBy(?f, ?p) ^ starring(?f, ?p) -&gt; AutoreInterprete(?p)
+          </div>
+          <p style="font-size:0.78rem; color:var(--muted); margin:0;">
+            Ciclo di lunghezza 2 sulla stessa variabile <code>?f</code>: distingue chi dirige e recita nello <em>stesso</em> film da <code>RegistaAttore</code>.
+          </p>
+        </div>
+
+        <div class="card card-purple" style="display:flex; flex-direction:column; justify-content:space-between; padding:12px 14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <h3 style="font-size:0.94rem; margin:0; color:#ede9fe;">2. FrequentCollaboratorRule</h3>
+            <span class="pill pill-purple">28 coppie</span>
+          </div>
+          <div class="rule-box" style="margin:6px 0; padding:7px 10px; font-size:0.75rem;">
+            Film(?f1) ^ Film(?f2) ^ differentFrom(?f1, ?f2) ^ directedBy(?f1, ?d) ^ directedBy(?f2, ?d) ^ starring(?f1, ?a) ^ starring(?f2, ?a) -&gt; hasFrequentCollaborator(?d, ?a)
+          </div>
+          <p style="font-size:0.78rem; color:var(--muted); margin:0;">
+            Ciclo a diamante su &ge; 2 film distinti (<code>owl:AllDifferent</code>); reso bidirezionale da <code>SymmetricProperty</code>.
+          </p>
+        </div>
+
+        <div class="card card-purple" style="display:flex; flex-direction:column; justify-content:space-between; padding:12px 14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <h3 style="font-size:0.94rem; margin:0; color:#ede9fe;">3. SequelDirectorRule</h3>
+            <span class="pill pill-purple">3 registi</span>
+          </div>
+          <div class="rule-box" style="margin:6px 0; padding:7px 10px; font-size:0.75rem;">
+            Film(?f1) ^ Film(?f2) ^ sequelOf(?f2, ?f1) ^ directedBy(?f1, ?d) ^ directedBy(?f2, ?d) -&gt; SequelDirector(?d)
+          </div>
+          <p style="font-size:0.78rem; color:var(--muted); margin:0;">
+            Sfrutta <code>sequelOf</code> gi&agrave; chiusa per transitivit&agrave; da OWL (es. fratelli Russo, Takashi Yamazaki).
+          </p>
+        </div>
+
+        <div class="card card-purple" style="display:flex; flex-direction:column; justify-content:space-between; padding:12px 14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <h3 style="font-size:0.94rem; margin:0; color:#ede9fe;">4. VersatileAuteurRule</h3>
+            <span class="pill pill-purple">6 registi</span>
+          </div>
+          <div class="rule-box" style="margin:6px 0; padding:7px 10px; font-size:0.75rem;">
+            Regista(?d) ^ directorOf(?d, ?f1) ^ AcclaimedFilm(?f1) ^ hasGenre(?f1, ?g1) ^ directorOf(?d, ?f2) ^ hasGenre(?f2, ?g2) ^ differentFrom(?f1, ?f2) ^ differentFrom(?g1, ?g2) -&gt; VersatileAuteur(?d)
+          </div>
+          <p style="font-size:0.78rem; color:var(--muted); margin:0;">
+            Riusa <code>AcclaimedFilm</code> (classe definita OWL) e entrambi i blocchi <code>owl:AllDifferent</code> (film e generi).
+          </p>
+        </div>
+
+        <div class="card card-purple" style="display:flex; flex-direction:column; justify-content:space-between; padding:12px 14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <h3 style="font-size:0.94rem; margin:0; color:#ede9fe;">5. SharedCollectionRule</h3>
+            <span class="pill pill-purple">4 coppie (8 archi)</span>
+          </div>
+          <div class="rule-box" style="margin:6px 0; padding:7px 10px; font-size:0.75rem;">
+            Film(?f1) ^ Film(?f2) ^ differentFrom(?f1, ?f2) ^ partOfCollection(?f1, ?c) ^ partOfCollection(?f2, ?c) -&gt; sameCollectionAs(?f1, ?f2)
+          </div>
+          <p style="font-size:0.78rem; color:var(--muted); margin:0;">
+            Collega film della stessa saga evitando i self-loop banali <code>sameCollectionAs(f, f)</code> della property chain.
+          </p>
+        </div>
+
+        <div class="card card-purple" style="display:flex; flex-direction:column; justify-content:space-between; padding:12px 14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <h3 style="font-size:0.94rem; margin:0; color:#ede9fe;">6. EnsembleAwardRule</h3>
+            <span class="pill pill-purple">29 film</span>
+          </div>
+          <div class="rule-box" style="margin:6px 0; padding:7px 10px; font-size:0.75rem;">
+            Film(?f) ^ EnsembleFilm(?f) ^ AcclaimedFilm(?f) ^ ProfitableFilm(?f) -&gt; PremioFilm(?f)
+          </div>
+          <p style="font-size:0.78rem; color:var(--muted); margin:0;">
+            Sinergia OWL &rarr; SWRL: combina tre classi definite dedotte da HermiT per attribuire <code>PremioFilm</code> (<em>Film corale acclamato e profittevole</em>).
+          </p>
+        </div>
       </div>
-      <span class="pill pill-green">FastAPI + rdflib + Next.js + vis-network</span>
-    </div>
 
-    <div class="grid-2" style="flex: 0 0 auto; margin-bottom: 14px;">
-      <div class="card card-blue">
-        <h3>Pipeline semantica e store TriG</h3>
-        <ul>
-          <li><code>scripts/pipeline.py</code> valida la TBox di <code>core.ttl</code> e partiziona le triple in 5 Named Graph dentro <code>store.trig</code>: <code>:Ontology</code>, <code>:TMDB</code>, <code>:DBpedia</code>, <code>:Wikidata</code>, <code>:Inferred</code>.</li>
-          <li>Il backend esegue la chiusura <code>owlrl</code> + il motore SWRL Python (<code>cinetrope/swrl.py</code>) direttamente sulle regole di <code>core.ttl</code>, esponendo 15 Competency Questions SPARQL (<code>SELECT</code>, <code>CONSTRUCT</code>, <code>ASK</code>, <code>DESCRIBE</code>).</li>
-        </ul>
+      <div class="stage-caption" style="margin-top:10px; flex:0 0 auto;">
+        Tutte le regole sono <strong>DL-safe</strong> (le variabili si legano solo agli individui nominati nell'ABox, preservando la decidibilit&agrave; in HermiT) e prive di built-in aritmetici <code>swrlb</code>.
       </div>
-      <div class="card card-green">
-        <h3>Interfaccia web e spiegazione</h3>
-        <ul>
-          <li>Ricerca filtrabile anche per classi inferite (<code>AcclaimedBlockbuster</code>, <code>MultiGenreFilm</code>) ed esecuzione live delle 15 CQ.</li>
-          <li>Top 5 raccomandazioni pesate (generi 5 pt, tropi 3 pt, regista 2 pt, attori 2 pt, personalizzabili) e grafo di spiegazione costruito da <code>04_explanation_construct.rq</code> con <code>vis-network</code>.</li>
-        </ul>
+    </section>
+
+    <!-- ==================== SLIDE 8: ANIMAZIONE INFERENZA OWL + SWRL ==================== -->
+    <section class="slide" data-title="Animazione Inferenza OWL + SWRL">
+      <div class="slide-header">
+        <div>
+          <div class="kicker">6. Demo animata &middot; Reasoning OWL 2 DL + SWRL</div>
+          <h2>Come HermiT inferisce classi e propriet&agrave; (OWL + SWRL) su <em>Inception</em> e Nolan</h2>
+        </div>
+        <span class="pill pill-amber" id="owlStepBadge">Passo 0 / 6</span>
       </div>
+
+      <div class="stage-wrap">
+        <div class="stage-bar">
+          <div class="stage-controls">
+            <button class="btn btn-primary" onclick="playOwlAnim()">Avvia animazione</button>
+            <button class="btn" onclick="nextOwlStep()">Passo successivo &rarr;</button>
+            <button class="btn" onclick="resetOwlAnim()">Reset</button>
+          </div>
+          <div class="stage-caption" id="owlCaption">
+            Stato iniziale (ABox): solo fatti espliciti da TMDB e DBpedia.
+          </div>
+        </div>
+
+        <div class="svg-box">
+          <svg viewBox="0 0 1120 385">
+            <defs>
+              <marker id="mSlate" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,1 L7,4 L0,7 Z" fill="#94a3b8" />
+              </marker>
+              <marker id="mAmber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,1 L7,4 L0,7 Z" fill="#f59e0b" />
+              </marker>
+              <marker id="mPurple" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,1 L7,4 L0,7 Z" fill="#a78bfa" />
+              </marker>
+            </defs>
+
+            <!-- STEP 0: Explicit ABox nodes & edges -->
+            <rect x="115" y="180" width="275" height="62" rx="10" fill="rgba(56,189,248,0.16)" stroke="#38bdf8"
+              stroke-width="1.8" />
+            <text x="252" y="205" text-anchor="middle" fill="#e0f2fe" font-size="14" font-weight="700">ct:TMDB27205
+              (Inception)</text>
+            <text x="252" y="226" text-anchor="middle" fill="#93c5fd" font-size="11.5">Film &middot; voto 8.37 &middot;
+              incasso 839M &middot; 148 min</text>
+
+            <rect x="570" y="180" width="225" height="62" rx="10" fill="rgba(56,189,248,0.16)" stroke="#38bdf8"
+              stroke-width="1.8" />
+            <text x="682" y="205" text-anchor="middle" fill="#e0f2fe" font-size="14"
+              font-weight="700">ct:ChristopherNolan</text>
+            <text x="682" y="226" text-anchor="middle" fill="#93c5fd" font-size="11.5">Regista &middot; birthYear
+              1970</text>
+
+            <ellipse cx="995" cy="211" rx="100" ry="28" fill="rgba(52,211,153,0.14)" stroke="#34d399"
+              stroke-width="1.6" />
+            <text x="995" y="208" text-anchor="middle" fill="#d1fae5" font-size="12"
+              font-weight="600">dbr:Christopher_Nolan</text>
+            <text x="995" y="224" text-anchor="middle" fill="#6ee7b7" font-size="10.5">(DBpedia)</text>
+
+            <rect x="85" y="314" width="150" height="36" rx="8" fill="rgba(56,189,248,0.12)" stroke="#38bdf8"
+              stroke-width="1.4" />
+            <text x="160" y="337" text-anchor="middle" fill="#e0f2fe" font-size="12.5">ct:ScienceFiction</text>
+
+            <rect x="370" y="314" width="175" height="36" rx="8" fill="rgba(56,189,248,0.12)" stroke="#38bdf8"
+              stroke-width="1.4" />
+            <text x="457" y="337" text-anchor="middle" fill="#e0f2fe" font-size="12.5">ct:SpeculativeFiction</text>
+
+            <!-- Explicit arrows -->
+            <path d="M392,199 Q480,175 566,199" fill="none" stroke="#94a3b8" stroke-width="1.8"
+              marker-end="url(#mSlate)" />
+            <text x="480" y="180" text-anchor="middle" fill="#cbd5e1" font-size="11.5"
+              font-family="Consolas, monospace">directedBy</text>
+
+            <line x1="892" y1="211" x2="799" y2="211" stroke="#34d399" stroke-width="1.7" marker-end="url(#mSlate)" />
+            <text x="845" y="202" text-anchor="middle" fill="#6ee7b7" font-size="11"
+              font-family="Consolas, monospace">owl:sameAs</text>
+
+            <line x1="185" y1="242" x2="165" y2="310" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#mSlate)" />
+            <text x="142" y="282" text-anchor="middle" fill="#cbd5e1" font-size="11"
+              font-family="Consolas, monospace">hasGenre</text>
+
+            <line x1="235" y1="332" x2="366" y2="332" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#mSlate)" />
+            <text x="300" y="350" text-anchor="middle" fill="#cbd5e1" font-size="11"
+              font-family="Consolas, monospace">subGenreOf</text>
+
+            <!-- STEP 1: Datatype restrictions on Inception -->
+            <g class="inf-edge" data-owl-step="1">
+              <line x1="155" y1="180" x2="108" y2="128" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#mAmber)" />
+              <line x1="252" y1="180" x2="252" y2="128" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#mAmber)" />
+              <line x1="345" y1="180" x2="395" y2="128" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#mAmber)" />
+            </g>
+            <g class="inf-node" data-owl-step="1">
+              <rect x="20" y="88" width="154" height="36" rx="8" fill="rgba(245,158,11,0.16)" stroke="#f59e0b"
+                stroke-width="2" />
+              <text x="97" y="111" text-anchor="middle" fill="#fef3c7" font-size="12"
+                font-weight="700">StandardLengthFilm</text>
+
+              <rect x="190" y="88" width="126" height="36" rx="8" fill="rgba(245,158,11,0.16)" stroke="#f59e0b"
+                stroke-width="2" />
+              <text x="253" y="111" text-anchor="middle" fill="#fef3c7" font-size="12"
+                font-weight="700">AcclaimedFilm</text>
+
+              <rect x="334" y="88" width="122" height="36" rx="8" fill="rgba(245,158,11,0.16)" stroke="#f59e0b"
+                stroke-width="2" />
+              <text x="395" y="111" text-anchor="middle" fill="#fef3c7" font-size="12"
+                font-weight="700">Blockbuster</text>
+            </g>
+
+            <!-- STEP 2: Intersection AcclaimedBlockbuster -->
+            <g class="inf-edge" data-owl-step="2">
+              <line x1="265" y1="88" x2="298" y2="54" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#mAmber)" />
+              <line x1="382" y1="88" x2="352" y2="54" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#mAmber)" />
+            </g>
+            <g class="inf-node pulse-glow" data-owl-step="2">
+              <rect x="235" y="14" width="180" height="36" rx="8" fill="rgba(245,158,11,0.24)" stroke="#fbbf24"
+                stroke-width="2.2" />
+              <text x="325" y="37" text-anchor="middle" fill="#fffbeb" font-size="12.5"
+                font-weight="700">AcclaimedBlockbuster</text>
+            </g>
+
+            <!-- STEP 3: Inverse directorOf + Auteur -->
+            <g class="inf-edge" data-owl-step="3">
+              <path d="M568,225 Q480,250 394,225" fill="none" stroke="#a78bfa" stroke-width="2"
+                marker-end="url(#mPurple)" />
+              <text x="480" y="256" text-anchor="middle" fill="#c4b5fd" font-size="11.5"
+                font-family="Consolas, monospace">directorOf (inversa)</text>
+              <line x1="635" y1="180" x2="600" y2="128" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#mAmber)" />
+            </g>
+            <g class="inf-node" data-owl-step="3">
+              <rect x="540" y="88" width="112" height="36" rx="8" fill="rgba(245,158,11,0.16)" stroke="#f59e0b"
+                stroke-width="2" />
+              <text x="596" y="111" text-anchor="middle" fill="#fef3c7" font-size="12.5" font-weight="700">Auteur</text>
+            </g>
+
+            <!-- STEP 4: Cross-source DBpedia -> VeteranDirector -> VeteranAuteur -->
+            <g class="inf-edge" data-owl-step="4">
+              <line x1="725" y1="180" x2="758" y2="128" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#mAmber)" />
+              <line x1="615" y1="88" x2="652" y2="54" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#mAmber)" />
+              <line x1="742" y1="88" x2="708" y2="54" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#mAmber)" />
+            </g>
+            <g class="inf-node" data-owl-step="4">
+              <rect x="692" y="88" width="136" height="36" rx="8" fill="rgba(52,211,153,0.16)" stroke="#34d399"
+                stroke-width="2" />
+              <text x="760" y="111" text-anchor="middle" fill="#d1fae5" font-size="12"
+                font-weight="700">VeteranDirector</text>
+
+              <rect x="606" y="14" width="150" height="36" rx="8" fill="rgba(245,158,11,0.24)" stroke="#fbbf24"
+                stroke-width="2.2" class="pulse-glow" />
+              <text x="681" y="37" text-anchor="middle" fill="#fffbeb" font-size="12.5"
+                font-weight="700">VeteranAuteur</text>
+            </g>
+
+            <!-- STEP 5: Property chain hasAncestorGenre -->
+            <g class="inf-edge" data-owl-step="5">
+              <path d="M295,244 Q375,275 435,310" fill="none" stroke="#a78bfa" stroke-width="2.1"
+                marker-end="url(#mPurple)" />
+              <text x="415" y="286" text-anchor="middle" fill="#c4b5fd" font-size="11.5"
+                font-family="Consolas, monospace">hasAncestorGenre (chain)</text>
+            </g>
+
+            <!-- STEP 6: SWRL rules on Inception & Nolan -->
+            <g class="inf-edge" data-owl-step="6">
+              <line x1="212" y1="88" x2="152" y2="59" stroke="#a78bfa" stroke-width="2" marker-end="url(#mPurple)" />
+              <line x1="772" y1="180" x2="915" y2="127" stroke="#a78bfa" stroke-width="2" marker-end="url(#mPurple)" />
+              <line x1="695" y1="244" x2="695" y2="309" stroke="#a78bfa" stroke-width="2.1" marker-end="url(#mPurple)" />
+              <text x="706" y="274" text-anchor="start" fill="#c4b5fd" font-size="11"
+                font-family="Consolas, monospace">hasFrequentCollaborator</text>
+              <text x="706" y="289" text-anchor="start" fill="#a78bfa" font-size="10">(SWRL + Symmetric)</text>
+            </g>
+            <g class="inf-node" data-owl-step="6">
+              <rect x="14" y="10" width="206" height="46" rx="8" fill="rgba(167,139,250,0.22)" stroke="#a78bfa"
+                stroke-width="2" />
+              <text x="117" y="29" text-anchor="middle" fill="#ede9fe" font-size="12"
+                font-weight="700">PremioFilm (SWRL)</text>
+              <text x="117" y="45" text-anchor="middle" fill="#c4b5fd" font-size="9.5">Film corale acclamato e profittevole</text>
+
+              <rect x="868" y="88" width="198" height="36" rx="8" fill="rgba(167,139,250,0.22)" stroke="#a78bfa"
+                stroke-width="2" />
+              <text x="967" y="111" text-anchor="middle" fill="#ede9fe" font-size="12"
+                font-weight="700">VersatileAuteur (SWRL)</text>
+
+              <rect x="595" y="312" width="206" height="44" rx="8" fill="rgba(167,139,250,0.16)" stroke="#a78bfa"
+                stroke-width="1.8" />
+              <text x="698" y="331" text-anchor="middle" fill="#ede9fe" font-size="12"
+                font-weight="700">ct:CillianMurphy</text>
+              <text x="698" y="347" text-anchor="middle" fill="#c4b5fd" font-size="10">Inception + Il cavaliere oscuro</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 10: APPLICAZIONE WEB (SLIDE FINALE) ==================== -->
+    <section class="slide" data-title="Applicazione Web">
+      <div class="slide-header">
+        <div>
+          <div class="kicker">7. Applicazione web</div>
+          <h2>Raccomandazioni spiegabili e 15 Competency Questions</h2>
+        </div>
+        <span class="pill pill-green">SPARQL + vis-network</span>
+      </div>
+
+      <div class="grid-2" style="flex: 0 0 auto; margin-bottom: 14px;">
+        <div class="card card-green">
+          <h3>Come viene fatta una raccomandazione</h3>
+          <ul>
+            <li>Una query SPARQL <code>SELECT</code> (<code>03_recommendations.rq</code>) calcola il punteggio pesato sui tratti condivisi con il film seed: <strong>generi (5 pt)</strong>, <strong>tropi (3 pt)</strong>, <strong>regista (2 pt)</strong> e <strong>attori (2 pt)</strong> (pesi personalizzabili), estraendo i top 5 film.</li>
+            <li>Una query SPARQL <code>CONSTRUCT</code> (<code>04_explanation_construct.rq</code>) costruisce il grafo RDF di spiegazione con gli elementi in comune e la loro fonte (<code>GRAPH ?source</code>), reso navigabile con <code>vis-network</code>.</li>
+          </ul>
+        </div>
+        <div class="card card-blue">
+          <h3>15 Competency Questions SPARQL</h3>
+          <ul>
+            <li>L'interfaccia esegue dal vivo <strong>15 Competency Questions</strong> (<code>SELECT</code>, <code>CONSTRUCT</code>, <code>ASK</code>, <code>DESCRIBE</code>) direttamente sul triple store.</li>
+            <li>Le query interrogano sia i fatti espliciti sia le inferenze OWL/SWRL (classi definite, generi antenati, collaboratori abituali e provenienza per Named Graph).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="svg-box" style="flex:1;">
+        <svg viewBox="0 0 1080 235">
+          <rect x="28" y="88" width="170" height="54" rx="9" fill="rgba(56,189,248,0.16)" stroke="#38bdf8"
+            stroke-width="1.8" />
+          <text x="113" y="112" text-anchor="middle" fill="#e0f2fe" font-size="13" font-weight="700">ct:TMDB27205</text>
+          <text x="113" y="130" text-anchor="middle" fill="#93c5fd" font-size="11">Inception (seed)</text>
+
+          <rect x="882" y="88" width="170" height="54" rx="9" fill="rgba(56,189,248,0.16)" stroke="#38bdf8"
+            stroke-width="1.8" />
+          <text x="967" y="112" text-anchor="middle" fill="#e0f2fe" font-size="13" font-weight="700">ct:TMDB155</text>
+          <text x="967" y="130" text-anchor="middle" fill="#93c5fd" font-size="11">Il cavaliere oscuro</text>
+
+          <rect x="372" y="54" width="336" height="32" rx="7" fill="#172042" stroke="#94a3b8" />
+          <text x="540" y="75" text-anchor="middle" fill="#e2e8f0" font-size="12">ct:ChristopherNolan (Regista,
+            VeteranAuteur &middot; DBpedia)</text>
+
+          <rect x="422" y="102" width="236" height="30" rx="7" fill="#172042" stroke="#94a3b8" />
+          <text x="540" y="122" text-anchor="middle" fill="#e2e8f0" font-size="12">ct:CillianMurphy (Attore)</text>
+
+          <rect x="422" y="148" width="236" height="30" rx="7" fill="#172042" stroke="#94a3b8" />
+          <text x="540" y="168" text-anchor="middle" fill="#e2e8f0" font-size="12">ct:Action, ct:Crime (Genere)</text>
+
+          <!-- Top curves -->
+          <path d="M113,86 Q540,-18 967,86" fill="none" stroke="#38bdf8" stroke-width="2" marker-end="url(#mSlate)" />
+          <text x="540" y="20" text-anchor="middle" fill="#7dd3fc" font-size="11"
+            font-family="Consolas, monospace">:recommends, :sharesDirectorWith, :sharesActorWith,
+            :sharesGenreWith</text>
+
+          <g class="inf-edge show">
+            <path d="M168,88 Q540,12 912,88" fill="none" stroke="#a78bfa" stroke-width="1.8"
+              marker-end="url(#mPurple)" />
+          </g>
+          <text x="540" y="44" text-anchor="middle" fill="#c4b5fd" font-size="10.5"
+            font-family="Consolas, monospace">:sameDirectorAs (property chain OWL)</text>
+
+          <!-- Evidence lines -->
+          <line x1="198" y1="104" x2="368" y2="72" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#mSlate)" />
+          <line x1="882" y1="104" x2="712" y2="72" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#mSlate)" />
+          <line x1="198" y1="117" x2="418" y2="117" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#mSlate)" />
+          <line x1="882" y1="117" x2="662" y2="117" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#mSlate)" />
+          <line x1="198" y1="130" x2="418" y2="162" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#mSlate)" />
+          <line x1="882" y1="130" x2="662" y2="162" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#mSlate)" />
+
+          <g class="inf-edge show">
+            <line x1="540" y1="86" x2="540" y2="99" stroke="#a78bfa" stroke-width="2" />
+          </g>
+
+          <!-- Provenance pills -->
+          <rect x="380" y="196" width="135" height="26" rx="13" fill="rgba(52,211,153,0.14)" stroke="#34d399" />
+          <text x="447" y="213" text-anchor="middle" fill="#d1fae5" font-size="11">ct:TMDB (:assertedIn)</text>
+
+          <rect x="565" y="196" width="145" height="26" rx="13" fill="rgba(167,139,250,0.16)" stroke="#a78bfa" />
+          <text x="637" y="213" text-anchor="middle" fill="#ede9fe" font-size="11">ct:Inferred (OWL/SWRL)</text>
+
+          <line x1="470" y1="178" x2="452" y2="195" stroke="#34d399" stroke-width="1.3" stroke-dasharray="3 3" />
+          <line x1="610" y1="178" x2="628" y2="195" stroke="#a78bfa" stroke-width="1.3" stroke-dasharray="3 3" />
+        </svg>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation HUD -->
+  <footer class="hud">
+    <div class="hud-left">
+      <span id="slideCounter">1 / 9</span>
+      <span>&middot;</span>
+      <span id="slideTitle">Copertina</span>
     </div>
-
-    <div class="svg-box" style="flex:1;">
-      <svg viewBox="0 0 1080 235">
-        <rect x="28" y="88" width="170" height="54" rx="9" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.8"/>
-        <text x="113" y="112" text-anchor="middle" fill="#e0f2fe" font-size="13" font-weight="700">ct:TMDB27205</text>
-        <text x="113" y="130" text-anchor="middle" fill="#93c5fd" font-size="11">Inception (seed)</text>
-
-        <rect x="882" y="88" width="170" height="54" rx="9" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.8"/>
-        <text x="967" y="112" text-anchor="middle" fill="#e0f2fe" font-size="13" font-weight="700">ct:TMDB155</text>
-        <text x="967" y="130" text-anchor="middle" fill="#93c5fd" font-size="11">Il cavaliere oscuro</text>
-
-        <rect x="372" y="54" width="336" height="32" rx="7" fill="#172042" stroke="#94a3b8"/>
-        <text x="540" y="75" text-anchor="middle" fill="#e2e8f0" font-size="12">ct:ChristopherNolan (Regista, VeteranAuteur &middot; DBpedia)</text>
-
-        <rect x="422" y="102" width="236" height="30" rx="7" fill="#172042" stroke="#94a3b8"/>
-        <text x="540" y="122" text-anchor="middle" fill="#e2e8f0" font-size="12">ct:CillianMurphy (Attore)</text>
-
-        <rect x="422" y="148" width="236" height="30" rx="7" fill="#172042" stroke="#94a3b8"/>
-        <text x="540" y="168" text-anchor="middle" fill="#e2e8f0" font-size="12">ct:Action, ct:Crime (Genere)</text>
-
-        <!-- Top curves -->
-        <path d="M113,86 Q540,-18 967,86" fill="none" stroke="#38bdf8" stroke-width="2" marker-end="url(#mSlate)"/>
-        <text x="540" y="20" text-anchor="middle" fill="#7dd3fc" font-size="11" font-family="Consolas, monospace">:recommends, :sharesDirectorWith, :sharesActorWith, :sharesGenreWith</text>
-
-        <g class="inf-edge show">
-          <path d="M168,88 Q540,12 912,88" fill="none" stroke="#a78bfa" stroke-width="1.8" marker-end="url(#mPurple)"/>
-        </g>
-        <text x="540" y="44" text-anchor="middle" fill="#c4b5fd" font-size="10.5" font-family="Consolas, monospace">:sameDirectorAs (property chain OWL)</text>
-
-        <!-- Evidence lines -->
-        <line x1="198" y1="104" x2="368" y2="72" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#mSlate)"/>
-        <line x1="882" y1="104" x2="712" y2="72" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#mSlate)"/>
-        <line x1="198" y1="117" x2="418" y2="117" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#mSlate)"/>
-        <line x1="882" y1="117" x2="662" y2="117" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#mSlate)"/>
-        <line x1="198" y1="130" x2="418" y2="162" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#mSlate)"/>
-        <line x1="882" y1="130" x2="662" y2="162" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#mSlate)"/>
-
-        <g class="inf-edge show">
-          <line x1="540" y1="86" x2="540" y2="99" stroke="#a78bfa" stroke-width="2"/>
-        </g>
-
-        <!-- Provenance pills -->
-        <rect x="380" y="196" width="135" height="26" rx="13" fill="rgba(52,211,153,0.14)" stroke="#34d399"/>
-        <text x="447" y="213" text-anchor="middle" fill="#d1fae5" font-size="11">ct:TMDB (:assertedIn)</text>
-
-        <rect x="565" y="196" width="145" height="26" rx="13" fill="rgba(167,139,250,0.16)" stroke="#a78bfa"/>
-        <text x="637" y="213" text-anchor="middle" fill="#ede9fe" font-size="11">ct:Inferred (OWL/SWRL)</text>
-
-        <line x1="470" y1="178" x2="452" y2="195" stroke="#34d399" stroke-width="1.3" stroke-dasharray="3 3"/>
-        <line x1="610" y1="178" x2="628" y2="195" stroke="#a78bfa" stroke-width="1.3" stroke-dasharray="3 3"/>
-      </svg>
+    <div class="hud-dots" id="hudDots"></div>
+    <div class="hud-right">
+      <button class="btn" onclick="prevSlide()" title="Indietro (&larr;)">&larr; Indietro</button>
+      <button class="btn btn-primary" onclick="nextSlide()" title="Avanti (&rarr; o Spazio)">Avanti &rarr;</button>
+      <button class="btn" onclick="toggleFullscreen()" title="Schermo intero (F)">&#x26F6;</button>
     </div>
-  </section>
+  </footer>
 
-</main>
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const dotsWrap = document.getElementById('hudDots');
+    const counterEl = document.getElementById('slideCounter');
+    const titleEl = document.getElementById('slideTitle');
+    const progressEl = document.getElementById('progressLine');
+    let current = 0;
 
-<!-- Bottom Navigation HUD -->
-<footer class="hud">
-  <div class="hud-left">
-    <span id="slideCounter">1 / 9</span>
-    <span>&middot;</span>
-    <span id="slideTitle">Copertina</span>
-  </div>
-  <div class="hud-dots" id="hudDots"></div>
-  <div class="hud-right">
-    <button class="btn" onclick="prevSlide()" title="Indietro (&larr;)">&larr; Indietro</button>
-    <button class="btn btn-primary" onclick="nextSlide()" title="Avanti (&rarr; o Spazio)">Avanti &rarr;</button>
-    <button class="btn" onclick="toggleFullscreen()" title="Schermo intero (F)">&#x26F6;</button>
-  </div>
-</footer>
-
-<script>
-  const slides = Array.from(document.querySelectorAll('.slide'));
-  const dotsWrap = document.getElementById('hudDots');
-  const counterEl = document.getElementById('slideCounter');
-  const titleEl = document.getElementById('slideTitle');
-  const progressEl = document.getElementById('progressLine');
-  let current = 0;
-
-  slides.forEach((s, i) => {
-    const d = document.createElement('div');
-    d.className = 'dot' + (i === 0 ? ' active' : '');
-    d.title = (i + 1) + '. ' + (s.dataset.title || '');
-    d.onclick = () => goTo(i);
-    dotsWrap.appendChild(d);
-  });
-
-  function goTo(index) {
-    if (index < 0 || index >= slides.length) return;
     slides.forEach((s, i) => {
-      s.classList.remove('active', 'prev');
-      if (i < index) s.classList.add('prev');
+      const d = document.createElement('div');
+      d.className = 'dot' + (i === 0 ? ' active' : '');
+      d.title = (i + 1) + '. ' + (s.dataset.title || '');
+      d.onclick = () => goTo(i);
+      dotsWrap.appendChild(d);
     });
-    slides[index].classList.add('active');
-    current = index;
-    counterEl.textContent = (current + 1) + ' / ' + slides.length;
-    titleEl.textContent = slides[current].dataset.title || '';
-    progressEl.style.width = (((current + 1) / slides.length) * 100) + '%';
-    Array.from(dotsWrap.children).forEach((d, i) => d.classList.toggle('active', i === current));
-  }
 
-  function nextSlide() { goTo(current + 1); }
-  function prevSlide() { goTo(current - 1); }
-
-  function toggleFullscreen() {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen?.();
-    } else {
-      document.exitFullscreen?.();
-    }
-  }
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
-    else if (e.key === 'Home') { goTo(0); }
-    else if (e.key === 'End') { goTo(slides.length - 1); }
-    else if (e.key.toLowerCase() === 'f') { toggleFullscreen(); }
-  });
-
-  // Slide 3: Taxonomy highlight
-  function highlightTax(mode, btn) {
-    btn.parentElement.querySelectorAll('.btn').forEach(b => b.classList.remove('btn-active'));
-    btn.classList.add('btn-active');
-    const groups = { prim: '.tax-prim', defn: '.tax-defn', swrl: '.tax-swrl' };
-    Object.entries(groups).forEach(([k, sel]) => {
-      document.querySelectorAll(sel).forEach(el => {
-        el.style.transition = 'opacity 0.3s ease';
-        el.style.opacity = (mode === 'all' || mode === k) ? '1' : '0.18';
+    function goTo(index) {
+      if (index < 0 || index >= slides.length) return;
+      slides.forEach((s, i) => {
+        s.classList.remove('active', 'prev');
+        if (i < index) s.classList.add('prev');
       });
-    });
-    const captions = {
-      all: 'Classi primitive (azzurro): condizioni solo necessarie. Classi definite (ambra): classificate da HermiT. Classi viola: popolate da SWRL.',
-      prim: 'Classi primitive (rdfs:subClassOf): 10 radici disgiunte con owl:AllDisjointClasses, OperaAudiovisiva partizionata in Film e SerieTV.',
-      defn: 'Classi definite (owl:equivalentClass): 16 definizioni in sintassi Manchester che permettono a HermiT di classificare gli individui in automatico.',
-      swrl: 'Target SWRL: 4 sottoclassi popolate da regole DL-safe per pattern ciclici non esprimibili in puro OWL 2 DL.'
-    };
-    document.getElementById('taxCaption').textContent = captions[mode];
-  }
-
-  // Slide 4: Defined classes filter
-  function filterDC(cat, btn) {
-    btn.parentElement.querySelectorAll('.btn').forEach(b => b.classList.remove('btn-active'));
-    btn.classList.add('btn-active');
-    document.querySelectorAll('#dcGrid .dc-item').forEach(item => {
-      const match = (cat === 'all' || item.dataset.cat === cat);
-      item.classList.toggle('dim', !match);
-      item.classList.toggle('hl', cat !== 'all' && match);
-    });
-  }
-
-  // Slide 5: Animated OWL Inference on Inception & Nolan
-  let owlStep = 0;
-  let owlTimer = null;
-  const owlMessages = [
-    'Stato iniziale (ABox): solo fatti espliciti da TMDB e DBpedia. Premi "Avvia animazione" o "Passo successivo".',
-    'Passo 1 (Datatype Restrictions + FunctionalProperty): voto 8.37 >= 7.5 -> AcclaimedFilm; incasso 839M >= 500M -> Blockbuster; durata funzionale 148m < 150 -> StandardLengthFilm.',
-    'Passo 2 (Intersezione OWL): appartenendo sia ad AcclaimedFilm sia a Blockbuster, Inception viene classificato automaticamente come AcclaimedBlockbuster.',
-    'Passo 3 (Inversa + esistenziale): directedBy viene invertita in directorOf; puntando a un AcclaimedFilm, Christopher Nolan diventa Auteur.',
-    'Passo 4 (Cross-source TMDB + DBpedia): birthYear 1970 <= 1975 classifica Nolan come VeteranDirector; l\'intersezione con Auteur produce VeteranAuteur.',
-    'Passo 5 (Property Chain): hasGenre o subGenreOf collega direttamente Inception a SpeculativeFiction tramite hasAncestorGenre.'
-  ];
-
-  function renderOwlStep(step) {
-    owlStep = step;
-    document.getElementById('owlStepBadge').textContent = 'Passo ' + owlStep + ' / 5';
-    document.getElementById('owlCaption').textContent = owlMessages[owlStep];
-    document.querySelectorAll('[data-owl-step]').forEach(el => {
-      const s = Number(el.dataset.owlStep);
-      el.classList.toggle('show', s <= owlStep);
-    });
-  }
-
-  function nextOwlStep() {
-    clearInterval(owlTimer);
-    renderOwlStep(owlStep < 5 ? owlStep + 1 : 0);
-  }
-
-  function resetOwlAnim() {
-    clearInterval(owlTimer);
-    renderOwlStep(0);
-  }
-
-  function playOwlAnim() {
-    clearInterval(owlTimer);
-    renderOwlStep(0);
-    owlTimer = setInterval(() => {
-      if (owlStep < 5) {
-        renderOwlStep(owlStep + 1);
-      } else {
-        clearInterval(owlTimer);
-      }
-    }, 1500);
-  }
-
-  // Slide 6: OWA Demo
-  function runOwaDemo() {
-    document.getElementById('bEpic').appendChild(document.getElementById('chipInterstellar'));
-    document.getElementById('bStd').appendChild(document.getElementById('chipInception'));
-    document.getElementById('bUnk').appendChild(document.getElementById('chipInsecta'));
-    document.getElementById('bEpic').classList.add('lit-amber');
-    document.getElementById('bStd').classList.add('lit-blue');
-    document.getElementById('bUnk').classList.add('lit-red');
-    document.getElementById('owaNote').textContent =
-      'Risultato HermiT: Inception (148m, runtime funzionale) entra in StandardLengthFilm; Insecta resta fuori da entrambe per OWA.';
-  }
-
-  function resetOwaDemo() {
-    const pool = document.getElementById('owaPool');
-    pool.appendChild(document.getElementById('chipInterstellar'));
-    pool.appendChild(document.getElementById('chipInception'));
-    pool.appendChild(document.getElementById('chipInsecta'));
-    document.getElementById('bEpic').classList.remove('lit-amber');
-    document.getElementById('bStd').classList.remove('lit-blue');
-    document.getElementById('bUnk').classList.remove('lit-red');
-    document.getElementById('owaNote').textContent =
-      'Premi "Avvia HermiT" per osservare come l\'assenza del dato su Insecta viene trattata sotto OWA (16 + 83 + 1 = 100).';
-  }
-
-  // Slide 6: No-UNA AllDifferent toggle
-  let allDiffOn = false;
-  function toggleAllDiff() {
-    allDiffOn = !allDiffOn;
-    const btn = document.getElementById('btnAllDiff');
-    const links = document.getElementById('allDiffLinks');
-    const verdict = document.getElementById('multiVerdict');
-    const vText = document.getElementById('multiVerdictText');
-    btn.textContent = allDiffOn ? 'AllDifferent: ON' : 'AllDifferent: OFF';
-    btn.classList.toggle('btn-active', allDiffOn);
-    links.style.opacity = allDiffOn ? '1' : '0';
-    if (allDiffOn) {
-      verdict.querySelector('rect').setAttribute('fill', 'rgba(52,211,153,0.18)');
-      verdict.querySelector('rect').setAttribute('stroke', '#34d399');
-      vText.setAttribute('fill', '#6ee7b7');
-      vText.textContent = 'HermiT: Inception inferito come MultiGenreFilm (61 film)';
-    } else {
-      verdict.querySelector('rect').setAttribute('fill', 'rgba(251,113,133,0.16)');
-      verdict.querySelector('rect').setAttribute('stroke', '#fb7185');
-      vText.setAttribute('fill', '#fda4af');
-      vText.textContent = 'HermiT: NON inferito (Action potrebbe = Crime)';
+      slides[index].classList.add('active');
+      current = index;
+      counterEl.textContent = (current + 1) + ' / ' + slides.length;
+      titleEl.textContent = slides[current].dataset.title || '';
+      progressEl.style.width = (((current + 1) / slides.length) * 100) + '%';
+      Array.from(dotsWrap.children).forEach((d, i) => d.classList.toggle('active', i === current));
     }
-  }
 
-  // Slide 8: SWRL tabs
-  function switchSwrl(idx, btn) {
-    btn.parentElement.querySelectorAll('.btn').forEach(b => b.classList.remove('btn-active'));
-    btn.classList.add('btn-active');
-    document.querySelectorAll('.swrl-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
-  }
+    function nextSlide() { goTo(current + 1); }
+    function prevSlide() { goTo(current - 1); }
 
-  goTo(0);
-</script>
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+      else if (e.key === 'Home') { goTo(0); }
+      else if (e.key === 'End') { goTo(slides.length - 1); }
+      else if (e.key.toLowerCase() === 'f') { toggleFullscreen(); }
+    });
+
+    // Slide 3: Taxonomy highlight
+    function highlightTax(mode, btn) {
+      btn.parentElement.querySelectorAll('.btn').forEach(b => b.classList.remove('btn-active'));
+      btn.classList.add('btn-active');
+      const groups = { prim: '.tax-prim', defn: '.tax-defn', swrl: '.tax-swrl' };
+      Object.entries(groups).forEach(([k, sel]) => {
+        document.querySelectorAll(sel).forEach(el => {
+          el.style.transition = 'opacity 0.3s ease';
+          el.style.opacity = (mode === 'all' || mode === k) ? '1' : '0.18';
+        });
+      });
+      const captions = {
+        all: 'Classi primitive (azzurro): condizioni solo necessarie. Classi definite (ambra): classificate da HermiT. Classi viola: popolate da SWRL.',
+        prim: 'Classi primitive (rdfs:subClassOf): 10 radici disgiunte con owl:AllDisjointClasses, OperaAudiovisiva partizionata in Film e SerieTV.',
+        defn: 'Classi definite (owl:equivalentClass): 16 definizioni in sintassi Manchester che permettono a HermiT di classificare gli individui in automatico.',
+        swrl: 'Target SWRL: 4 sottoclassi popolate da regole DL-safe per pattern ciclici non esprimibili in puro OWL 2 DL.'
+      };
+      document.getElementById('taxCaption').textContent = captions[mode];
+    }
+
+    // Slide 4: Defined classes filter
+    function filterDC(cat, btn) {
+      btn.parentElement.querySelectorAll('.btn').forEach(b => b.classList.remove('btn-active'));
+      btn.classList.add('btn-active');
+      document.querySelectorAll('#dcGrid .dc-item').forEach(item => {
+        const match = (cat === 'all' || item.dataset.cat === cat);
+        item.classList.toggle('dim', !match);
+        item.classList.toggle('hl', cat !== 'all' && match);
+      });
+    }
+
+    // Slide 8: Animated OWL + SWRL Inference on Inception & Nolan
+    let owlStep = 0;
+    let owlTimer = null;
+    const owlMessages = [
+      'Stato iniziale (ABox): solo fatti espliciti da TMDB e DBpedia. Premi "Avvia animazione" o "Passo successivo".',
+      'Passo 1 (Datatype Restrictions + FunctionalProperty): voto 8.37 >= 7.5 -> AcclaimedFilm; incasso 839M >= 500M -> Blockbuster; durata funzionale 148m < 150 -> StandardLengthFilm.',
+      'Passo 2 (Intersezione OWL): appartenendo sia ad AcclaimedFilm sia a Blockbuster, Inception viene classificato automaticamente come AcclaimedBlockbuster.',
+      'Passo 3 (Inversa + esistenziale): directedBy viene invertita in directorOf; puntando a un AcclaimedFilm, Christopher Nolan diventa Auteur.',
+      'Passo 4 (Cross-source TMDB + DBpedia): birthYear 1970 <= 1975 classifica Nolan come VeteranDirector; l\'intersezione con Auteur produce VeteranAuteur.',
+      'Passo 5 (Property Chain): hasGenre o subGenreOf collega direttamente Inception a SpeculativeFiction tramite hasAncestorGenre.',
+      'Passo 6 (Regole SWRL DL-safe): EnsembleAwardRule promuove Inception a PremioFilm; VersatileAuteurRule classifica Nolan come VersatileAuteur; FrequentCollaboratorRule crea hasFrequentCollaborator con Cillian Murphy.'
+    ];
+
+    function renderOwlStep(step) {
+      owlStep = step;
+      document.getElementById('owlStepBadge').textContent = 'Passo ' + owlStep + ' / 6';
+      document.getElementById('owlCaption').textContent = owlMessages[owlStep];
+      document.querySelectorAll('[data-owl-step]').forEach(el => {
+        const s = Number(el.dataset.owlStep);
+        el.classList.toggle('show', s <= owlStep);
+      });
+    }
+
+    function nextOwlStep() {
+      clearInterval(owlTimer);
+      renderOwlStep(owlStep < 6 ? owlStep + 1 : 0);
+    }
+
+    function resetOwlAnim() {
+      clearInterval(owlTimer);
+      renderOwlStep(0);
+    }
+
+    function playOwlAnim() {
+      clearInterval(owlTimer);
+      renderOwlStep(0);
+      owlTimer = setInterval(() => {
+        if (owlStep < 6) {
+          renderOwlStep(owlStep + 1);
+        } else {
+          clearInterval(owlTimer);
+        }
+      }, 1500);
+    }
+
+    // Slide 6: No-UNA AllDifferent toggle
+    let allDiffOn = false;
+    function toggleAllDiff() {
+      allDiffOn = !allDiffOn;
+      const btn = document.getElementById('btnAllDiff');
+      const links = document.getElementById('allDiffLinks');
+      const verdict = document.getElementById('multiVerdict');
+      const vText = document.getElementById('multiVerdictText');
+      btn.textContent = allDiffOn ? 'AllDifferent: ON' : 'AllDifferent: OFF';
+      btn.classList.toggle('btn-active', allDiffOn);
+      links.style.opacity = allDiffOn ? '1' : '0';
+      if (allDiffOn) {
+        verdict.querySelector('rect').setAttribute('fill', 'rgba(52,211,153,0.18)');
+        verdict.querySelector('rect').setAttribute('stroke', '#34d399');
+        vText.setAttribute('fill', '#6ee7b7');
+        vText.textContent = 'HermiT: Inception inferito come MultiGenreFilm (61 film)';
+      } else {
+        verdict.querySelector('rect').setAttribute('fill', 'rgba(251,113,133,0.16)');
+        verdict.querySelector('rect').setAttribute('stroke', '#fb7185');
+        vText.setAttribute('fill', '#fda4af');
+        vText.textContent = 'HermiT: NON inferito (Action potrebbe = Crime)';
+      }
+    }
+
+    // Slide 8: SWRL tabs
+    function switchSwrl(idx, btn) {
+      btn.parentElement.querySelectorAll('.btn').forEach(b => b.classList.remove('btn-active'));
+      btn.classList.add('btn-active');
+      document.querySelectorAll('.swrl-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+    }
+
+    goTo(0);
+  </script>
 </body>
+
 </html>
